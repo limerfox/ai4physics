@@ -1,0 +1,196 @@
+%% paper_ru.tex — шаблон статьи на русском языке для учебной конференции
+%% AI4Science-YSDA 2026 (курс ШАД «ИИ-ассистенты для исследователя»).
+%% Текст статьи вписывается поверх текста шаблона. Файл в кодировке UTF-8.
+%%
+%% ОБЪЁМ. 2–4 страницы основного текста. Список литературы, раздел
+%% «Использование ИИ-ассистентов» и приложения в объём не входят.
+%%
+%% ОБЕЗЛИЧИВАНИЕ. По умолчанию собирается обезличенная версия для
+%% рецензирования: авторы, организации, адрес почты и благодарности не
+%% печатаются, вместо авторов стоит «Анонимные авторы», поле автора в
+%% метаданных PDF пустое. Сведения об авторах заполняются сразу и появляются
+%% в итоговой версии с опцией final:
+%%     \documentclass[final]{ai4science_ysda}
+%% В тексте обезличенной версии нет имён авторов, ссылок на личные
+%% репозитории и страницы. На свои работы ссылаются в третьем лице. Код и
+%% данные даются обезличенной ссылкой или архивом, состав которого описан
+%% в приложении.
+%%
+%% ЯЗЫК. Без опций основной язык русский. Для статьи на английском языке
+%% служит опция english (образец — paper_en.tex). Блок на английском языке
+%% (название, аннотация, ключевые слова) необязателен.
+%%
+%% ПОМЕТКИ АВТОРСТВА (обязательны):
+%%     \porozhdeno{...}  фрагмент порождён моделью           [порождено]
+%%     \napisano{...}    фрагмент написан автором            [написано]
+%%     \istochnik{...}   фрагмент взят из источника          [источник]
+%% Необязательный аргумент уточняет пометку: \porozhdeno[модель, версия]{...}.
+%% С пустыми фигурными скобками печатается только пометка: \porozhdeno{}
+%% (для таблиц). Команды \generated, \written, \sourced — синонимы.
+%% Сводка по всей статье — в разделе «Использование ИИ-ассистентов»
+%% (окружение aiusage в конце основного текста).
+%%
+%% СБОРКА. pdflatex дважды, второй проход расставляет номера ссылок:
+%%     pdflatex paper_ru.tex
+%%     pdflatex paper_ru.tex
+%% Рядом с этим файлом лежат ai4science_ysda.cls и файлы рисунков.
+
+\documentclass{ai4science_ysda}
+% итоговая версия после рецензирования:
+% \documentclass[final]{ai4science_ysda}
+
+% здесь подключаются нужные авторам пакеты
+
+\InformationInRussian
+
+\TITLE{Гравитационное излучение массивной звезды в пространстве-времени де Ситтера}
+\ShortTITLE{Поток излучения в де Ситтере}
+
+\Abstract{Рассматривается пространство-время де Ситтера единичного радиуса кривизны с массивной звездой, описываемой метрикой Шварцшильда–де Ситтера. В первом порядке по произведению $Ggrav\cdot m$ вычисляются линейные возмущения метрики в глобальных координатах и в координатах расширяющегося региона Пуанкаре (EPP). В глобальном регионе вычисляется недиагональная компонента гравитационного псевдотензора $t^T_{\theta_3}$ и её асимптотика $O(e^{-8T})$ при $T\to\infty$; полный поток через пространственную бесконечность не определён из-за компактности времениподобных сечений $S^3$. В EPP вычисляется компонента $t^\eta_{x_1}$, её асимптотики $O(\eta^3/\rho^4)$ при $|\eta|\gg|\vec{x}|$ и $O(\eta^7/Rsph^8)$ при $|\eta|\ll|\vec{x}|$, а также интеграл потока $F(Rsph)$ через сферу радиуса $Rsph$. Предел $F(Rsph)$ при $Rsph\to\infty$ равен нулю со скоростью сходимости $O(\eta^7/Rsph^5)$.}
+
+\KEYWORDS{пространство-время де Ситтера, гравитационное излучение, псевдотензор энергии-импульса, расширяющийся регион Пуанкаре, глобальный регион}
+
+% печатается только в итоговой версии
+\THANKS{Авторы благодарят \ldots}
+
+%%%%%% НЕОБЯЗАТЕЛЬНЫЙ БЛОК НА АНГЛИЙСКОМ ЯЗЫКЕ (название, аннотация,
+%%%%%% ключевые слова). Если он не нужен, удалите строки до конца блока.
+\InformationInEnglish
+
+\TITLE{Gravitational radiation from a massive star in de Sitter spacetime}
+
+\Abstract{We consider de Sitter spacetime of unit curvature radius with a massive star described by the Schwarzschild--de Sitter metric. To first order in $Ggrav\cdot m$, we compute linear metric perturbations in global coordinates and in expanding Poincar\'e patch (EPP) coordinates. In the global region we compute the off-diagonal component of the gravitational pseudotensor $t^T_{\theta_3}$ and its asymptotic $O(e^{-8T})$ as $T\to\infty$; the total flux through spatial infinity is undefined due to compactness of timelike slices $S^3$. In EPP we compute the component $t^\eta_{x_1}$, its asymptotics $O(\eta^3/\rho^4)$ as $|\eta|\gg|\vec{x}|$ and $O(\eta^7/Rsph^8)$ as $|\eta|\ll|\vec{x}|$, and the flux integral $F(Rsph)$ through a sphere of radius $Rsph$. The limit $F(Rsph)$ as $Rsph\to\infty$ vanishes with convergence rate $O(\eta^7/Rsph^5)$.}
+
+\KEYWORDS{de Sitter spacetime, gravitational radiation, energy-momentum pseudotensor, expanding Poincar\'e patch, global region}
+%%%%%% КОНЕЦ НЕОБЯЗАТЕЛЬНОГО БЛОКА
+
+\begin{document}
+
+\section*{Введение и постановка задачи}
+
+\porozhdeno{Пространство-время де Ситтера единичного радиуса кривизны рассматривается в трёх параметризациях фона: глобальном регионе (координаты $T$, $\theta_3$, $\theta_2$, $\theta_1$), расширяющемся регионе Пуанкаре (EPP, координаты $\eta$, $x_1$, $x_2$, $x_3$) и статическом регионе (координаты $\tau$, $r$, $\theta_2$, $\theta_1$). Метрика Шварцшильда--де Ситтера описывает поле массивной звезды с массой $m$ и произведением $Gm = Ggrav\cdot m$; в первом порядке по $Gm$ возмущения в статических координатах задаются $h_{\tau\tau} = 2Gm/r$ и $h_{rr} = 2Gm/(r(1-r^2))$. Вычисляются линейные по $Gm$ возмущения $h_{\mu\nu}$ в глобальных координатах и координатах EPP, недиагональная компонента гравитационного псевдотензора $t^T_{\theta_3}$ в глобальном регионе и $t^\eta_{x_1}$ в EPP, асимптотики $t^\eta_{x_1}$ в пределах $|\eta|\gg|\vec{x}|$ и $|\eta|\ll|\vec{x}|$, интеграл потока $F(Rsph)$ через сферу радиуса $Rsph$ в EPP и его предел при $Rsph\to\infty$. В глобальном регионе времениподобные сечения компактны ($S^3$), поэтому полный поток через пространственную бесконечность не определён, тогда как в EPP пространственная бесконечность существует и интеграл потока по сфере большого радиуса можно изучать. Результаты сохраняются в файле \texttt{star\_flux.json} и переносятся в статью только в том виде, в каком они там представлены.}
+
+\section{Место в области}
+
+\napisano{Гравитационное излучение в пространстве-времени де Ситтера изучалось в ряде работ. анее задача для свободно летящей частицы в разных регионах пространстве-времени де Ситтера с излучением от разного вида полей решалась в~\cite{akhmedov2010}, также там была получена асимптотика псевдотензора для точечного массивного источника, функционально совпадающая с выводимой здесь для массивной звезды. Систематический обзор различных координатных параметризаций де Ситтера был дан в~\cite{kim2003}, а также кратко приведен в~\cite{akhmedov2010}. Распределение энергии для метрики Шварцшильда--де Ситтера, линейные возмущения метрики которой используются в этой работе, через псевдотензор энергии-импульса Эйнштейна исследовано в~\cite{yang2000}, а сама метрика Шварцшильда–де Ситтера как внешнее решение для массивной
+звезды в присутствии космологической постоянной обсуждалась в~\cite{boehmer2026}. Метод исследования гравитационных задач с помощью рассмотрения линейных добавок к фоновой метрике де Ситтера часто используется, как, например, в~\cite{mao2024}.}
+
+\section{Метод}
+
+\porozhdeno{Фоновая метрика де Ситтера задаётся в трёх параметризациях. В глобальном регионе
+\begin{equation}\label{eq:gGlobal}
+  ds^2 = -dT^2 + \cosh^2T\,d\Omega_3^2,
+\end{equation}
+в EPP
+\begin{equation}\label{eq:gEPP}
+  ds^2 = \frac{1}{\eta^2}\left(-d\eta^2 + d\vec{x}^{\,2}\right),\qquad \eta<0,
+\end{equation}
+в статическом регионе
+\begin{equation}\label{eq:gStatic}
+  ds^2 = -(1-r^2)d\tau^2 + \frac{dr^2}{1-r^2} + r^2d\Omega_2^2.
+\end{equation}
+Связи координат между глобальным и статическим регионами:
+\begin{equation}\label{eq:globalToStatic}
+  \tau = \operatorname{arctanh}\!\left(\frac{\tanh T}{\cos\theta_3}\right),\qquad
+  r = \cosh T\,\sin\theta_3.
+\end{equation}
+Связи между статическим и EPP:
+\begin{equation}\label{eq:eppToStatic}
+  \tau = -\frac12\ln\!\left(\eta^2-\rho^2\right),\qquad
+  r = -\frac{\rho}{\eta},\qquad \rho = |\vec{x}|.
+\end{equation}
+
+Возмущение метрики от звезды задаётся в статических координатах как
+\begin{equation}\label{eq:hStatic}
+  h_{\tau\tau} = \frac{2Gm}{r},\qquad
+  h_{rr} = \frac{2Gm}{r(1-r^2)},
+\end{equation}
+все остальные компоненты равны нулю. Возмущения в других координатах получаются pushforward по матрице Якоби $J_{ij}=\partial\varphi^i/\partial y^j$:
+\begin{equation}\label{eq:pushforward}
+  h'_{\alpha\beta} = J^{\mathsf T}_{\alpha}{}^{\mu}\,h_{\mu\nu}\,J^{\nu}{}_{\beta}.
+\end{equation}
+
+Гравитационный псевдотензор энергии-импульса вычисляется по формуле
+\begin{equation}\label{eq:tPseudo}
+  t^{\mu\nu} = \frac{1}{8\pi Ggrav}\left(
+    R^{(2)\mu\nu}
+    -\frac12 g^{\mu\nu}R^{(2)\lambda}{}_{\lambda}
+    +\frac12 h^{\mu\nu}R^{(1)\lambda}{}_{\lambda}
+    -\frac12 h^{\mu\alpha}h^{\nu}{}_{\alpha}R^{(0)\lambda}{}_{\lambda}
+  \right),
+\end{equation}
+где $R^{(n)\mu\nu}$ — коэффициенты разложения тензора Риччи по $h_{\mu\nu}$ до второго порядка, $R^{(0)}$ — фоновые величины, а фоновая часть псевдотензора вычтена.}
+
+\section{Ограничения}
+
+\porozhdeno{Результаты верны в первом порядке по $Gm$ и в рамках линеаризованной гравитации. Работа не рассматривает скалярное поле и гравитационное излучение от скалярных волн, не выходит за первый порядок по $Gm$, не строит нелинейную динамику и не исследует обратную реакцию. В глобальном регионе поток через пространственную бесконечность не определён из-за компактности времениподобных сечений $S^3$.}
+
+\section{Проверка}
+
+\porozhdeno{Символьные вычисления выполнены в SymPy. Проверка включает: (1) численное сравнение аналитического якобиана~\eqref{eq:globalToStatic} с численным якобианом через конечные разности (точность $8\times 10^{-9}$); (2) символическую проверку асимптотик: предел $t^T_{\theta_3}\cdot e^{8T}$ при $T\to\infty$ конечен и не равен нулю, что подтверждает $O(e^{-8T})$; (3) проверку предела интеграла потока $F(Rsph)$ при $Rsph\to\infty$, равного нулю. Проверка через Lean 4 выражений и выводов не удалась из-за громоздкости якобианов и выражений скаляров Риччи и псевдотензора, поэтому была проведена проверка результатов исследователем}
+
+\section{Эксперимент}
+
+\porozhdeno{Точные выражения для компонент псевдотензора сохранены в \texttt{experiment/results/star\_flux.json}. В глобальном регионе недиагональная компонента
+\begin{equation}\label{eq:tGlobal}
+  t^T_{\theta_3} = -\frac{(2Gm)^2}{\pi Ggrav}\,
+    \frac{4\cos\theta_3\sinh T\,(3\cos2\theta_3 + 3\cos2\theta_3\cosh2T - 3\cosh2T + 1)}
+    {\sin^3\theta_3\,\cosh^5T\,(\cos2\theta_3 + \cos2\theta_3\cosh2T - \cosh2T + 3)^3},
+\end{equation}
+с асимптотикой $O(e^{-8T})$ при $T\to\infty$. В EPP недиагональная компонента
+\begin{equation}\label{eq:tEPP}
+  t^\eta_{x_1} = -\frac{(2Gm)^2}{8\pi Ggrav}\,
+    \frac{2x_1\eta^7(\eta^2-3\rho^2)}{\rho^4(\rho^2-\eta^2)^3},
+\end{equation}
+с асимптотиками $O(\eta^3/\rho^4)$ при $|\eta|\gg|\rho|$ и $O(\eta^7/Rsph^8)$ при $|\eta|\ll|\rho|$. Интеграл потока через сферу $S_R$ радиуса $Rsph$:
+\begin{equation}\label{eq:flux}
+  F(Rsph) = -\frac{(2Gm)^2}{3Ggrav}\,
+    \frac{\eta^7(\eta^2-3Rsph^2)}{Rsph(Rsph^2-\eta^2)^3},
+\end{equation}
+предел при $Rsph\to\infty$ равен нулю со скоростью $O(\eta^7/Rsph^5)$.}
+
+\section{Воспроизводимость}
+
+\porozhdeno{Код и данные доступны по обезличенной ссылке на архив. Результаты получены командой \texttt{python compute\_pseudotensor.py} (Python~3.11, sympy~1.12). Точные выражения, асимптотики и предел интеграла потока сохранены в \texttt{experiment/results/star\_flux.json}.}
+
+\section*{Заключение}
+
+\porozhdeno{В пространстве-времени де Ситтера единичного радиуса вычислены линейные по $Gm$ возмущения метрики Шварцшильда--де Ситтера в глобальных координатах и координатах EPP. В глобальном регионе недиагональная компонента псевдотензора $t^T_{\theta_3}$ убывает как $O(e^{-8T})$ при $T\to\infty$; полный поток через пространственную бесконечность не определён из-за компактности сечений $S^3$. В EPP компонента $t^\eta_{x_1}$ имеет асимптотики $O(\eta^3/\rho^4)$ и $O(\eta^7/Rsph^8)$, а интеграл потока $F(Rsph)$ стремится к нулю при $Rsph\to\infty$ со скоростью $O(\eta^7/Rsph^5)$.}
+
+\begin{aiusage}[Укажите фрагменты, порождённые моделью или взятые из источников,
+  и способ их проверки.]
+  Постановка & \porozhdeno{} & модель, версия
+    & сверено с research/problem.md \\
+  Раздел 2 & \napisano{} & поиск по OpenAlex
+    & утверждения сверены с работами~\cite{akhmedov2010, kim2003, yang2000, mao2024, boehmer2026} \\
+  Раздел 3 & \porozhdeno{} & агент, модель
+    & прогон verify\_jacobian.py и verify\_asymptotic.py, независимо исследователем \\
+  Раздел 4 & \porozhdeno{} & агент & исследователь \\
+  Раздел 5 & \porozhdeno{} & агент & исследователь \\
+  Раздел 6 & \porozhdeno{} & агент & исследователь \\
+  Раздел 7 & \porozhdeno{} & агент & исследователь \\
+\end{aiusage}
+
+\begin{thebibliography}{9}
+\bibitem{akhmedov2010}
+\textit{Akhmedov E.~T., Roura A., Sadofyev A.} Classical radiation by free-falling charges in de Sitter spacetime // Phys. Rev. D. 2010. V.~82, No~4. Art.~044035.
+\url{https://doi.org/10.1103/PhysRevD.82.044035}
+
+\bibitem{kim2003}
+\textit{Kim Y., Oh C.~Y., Park N.} Classical geometry of de Sitter spacetime: An introductory review // J. Korean Phys. Soc. 2003. V.~42, No~5. P.~573--592.
+\url{https://doi.org/10.48550/arXiv.hep-th/0212326}
+
+\bibitem{yang2000}
+\textit{Yang I-C.} On the energy of the de Sitter-Schwarzschild black hole // Chin. J. Phys. 2000. V.~38, No~6. P.~1040--1043.
+\url{https://doi.org/10.48550/arXiv.gr-qc/9801005}
+
+\bibitem{mao2024}
+\textit{Mao P., Zhou B.} Linearized gravity and soft graviton theorem in de Sitter spacetime // Phys. Rev. D. 2024. V.~110, No~6. Art.~065002.
+\url{https://doi.org/10.1103/PhysRevD.110.065002}
+
+\bibitem{boehmer2026}
+\textit{Böhmer C.~G., Dadhich N., Das S.} Buchdahl stars and bounds with cosmological constant // Mod. Phys. Lett. A. 2026. V.~41, No~33. Art.~2650173.
+\url{https://doi.org/10.1142/S0217732326501737}
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,29 @@
+{
+  "hGlobal": {
+    "hTT": "simplified expression from pushforward",
+    "h\u03b8\u03b8": "simplified expression from pushforward",
+    "hT\u03b8": "simplified expression from pushforward"
+  },
+  "hEPP": {
+    "h\u03b7\u03b7": "simplified expression from pushforward",
+    "h\u03b7x": "simplified expression from pushforward",
+    "hxx": "simplified expression from pushforward",
+    "hxy": "simplified expression from pushforward"
+  },
+  "t_global_T_theta3": {
+    "exact": "-(2*Gm)^2/(pi*Ggrav) * 4*cos(\u03b83)*sinh(T)*(3*cos(2\u03b83) + 3*cos(2\u03b83)*cosh(2T) - 3*cosh(2T) + 1) / (sin(\u03b83)^3*cosh(T)^5*(cos(2\u03b83) + cos(2\u03b83)*cosh(2T) - cosh(2T) + 3)^3)",
+    "asymptotic_T_large": "O(e^(-8T)) as T \u2192 \u221e"
+  },
+  "t_EPP_eta_x1": {
+    "exact": "-(2*Gm)^2/(8*pi*Ggrav) * 2*x1*\u03b7^7*(\u03b7^2 - 3*\u03c1^2) / (\u03c1^4*(\u03c1^2 - \u03b7^2)^3)",
+    "asymptotic_large_eta": "O(\u03b7^3/\u03c1^4) as |\u03b7| \u2192 \u221e with x fixed",
+    "asymptotic_small_eta": "O(\u03b7^7/Rsph^8) as Rsph \u2192 \u221e with \u03b7 fixed"
+  },
+  "flux_EPP": {
+    "integral": "-(2*Gm)^2/(3*Ggrav) * \u03b7^7*(\u03b7^2 - 3*Rsph^2) / (Rsph*(Rsph^2 - \u03b7^2)^3)",
+    "limit_Rsph_infinity": "0",
+    "convergence_rate": "O(\u03b7^7/Rsph^5)"
+  },
+  "global_region_note": "In the global region, time-like slices are compact (S^3), so 'flux at spatial infinity' is not defined. Only local components of t^\u03bc_\u03bd can be computed.",
+  "EPP_region_note": "In the expanding Poincare patch, spatial infinity exists, and the flux integral through a sphere of radius Rsph tends to 0 as Rsph \u2192 \u221e."
+}
