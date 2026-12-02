@@ -1,6 +1,6 @@
 # AI4Science
 
-## Все домашние проекты лежат в директории cnt.
+## ДЗ 3 лежит на ветке "hw2" в папке real_paper и tool. Тэг "hw3" есть, но он применился абсолютно ко всем файлом, и я не поняла, как его удалить.
 
 ![CI](https://github.com/andkhalov/AI4Science/actions/workflows/test.yml/badge.svg)
 ![Windows](https://img.shields.io/badge/Windows-10%2F11-brightgreen)
