@@ -1,0 +1,236 @@
+Exact field in Minkowski spacetime from the Rindler field
+1. Notation and conventions. Minkowski coordinates (t, x, y, z) with ds2 = dt2-dx2-dy2-dz2; Rindler coordinates (, , y, z) with ds2 = 2d 2 - d2 - dy2 - dz2. The coordinate change is
+
+t =  sinh , x =  cosh , y = y, z = z,
+
+(18)
+
+so that inside the Rindler wedge (|t| < x,  > 0)
+
+ = x2 - t2, cosh  = x , sinh  = t . (19)
+
+
+
+
+
+Throughout, the field components are coordinate components of the tensor,
+
+Fti = Ei, Fij = -ijkBk (i, j, k = x, y, z),
+
+(20)
+
+and likewise in Rindler coordinates Fi = ERi for i = , y, z, with no lapse factor. This is the convention in which the transformation below reproduces Eq. (14) of the paper; the alternative
+
+orthonormal-frame convention is discussed in Sec. 6(e).
+
+2. Jacobian matrices. Following Eq. (11) of the paper we take
+
+
+
+
+
+cosh  sinh 
+
+
+
+-
+
+0 0
+
+µ xµR     1
+
+J  = x =  M - sinh  cosh  0 0  0 0 1 0 , det J = , (21)  
+
+0
+
+0 01
+
+and its inverse, the direct matrix
+
+
+
+
+
+ cosh  sinh  0 0
+
+(J-1)µ xµ  = M   =  sinh  cosh  0 0   , det J-1 = . (22)
+
+xR
+
+0
+
+0 10
+
+0
+
+0 01
+
+The two matrices are exact inverses of each other (verified symbolically), so the choice between them only fixes the direction in which the tensor law is written. Since det J-1 =   0 as   0,
+the map (18) is not a globally invertible change of coordinates: it covers only the wedge |t| < x,
+and the Jacobian degenerates on the Rindler horizon  = 0. 3. Field tensor in Rindler coordinates. The input field is Eq. (8) of the paper with B R = 0:
+
+FR = ER,
+
+FyR = EyR,
+
+FzR = EzR,
+
+FyR = FzR = FyzR = 0.
+
+(23)
+
+4. Transformation of the tensor. With the Jacobian (21) the tensor law reads
+
+M
+
+  R xR xR R
+
+Fµ = J µ J  F = µ  F,
+
+xM xM
+
+(24)
+
+which is the form used in the paper. Substituting (23) into (24) gives the intermediate result, i.e.
+
+7
+
+the Minkowski field still expressed through Rindler coordinates:
+
+
+
+
+
+a - cosh( - a)
+
+M
+
+1
+
+E=
+
+3
+
+
+
+
+
+ a y cosh   ,
+
+(25)
+
+2 sinh ( - a)
+
+a z cosh 
+
+
+
+
+
+0
+
+M
+
+1
+
+B=
+
+3
+
+
+
+
+
+- a z sinh   .
+
+(26)
+
+2 sinh ( - a)
+
+a y sinh 
+
+The structure of the transformation is transparent here: EM x = ER/, EM y = ERy cosh  /, BM y = -EzR sinh  /, BM z = ERy sinh  /. A magnetic field appears in Minkowski coordinates although B R = 0, because the Jacobian mixes the  and  directions.
+5. Passage to Minkowski coordinates. The substitution uses the exact identities (verified
+symbolically)
+
+t cosh(a) - x sinh(a)
+
+x cosh(a) - t sinh(a)
+
+sinh( - a) =
+
+, cosh( - a) =
+
+, (27)
+
+
+
+
+
+whence in particular 3 sinh3( - a) = (t cosh(a) - x sinh(a))3. Inserting (19) and (27) into (25)-(26) yields the exact field in Minkowski spacetime:
+
+
+
+
+
+a (x2 - t2) - x cosh(a) + t sinh(a)
+
+E M = (
+
+1
+
+
+
+)3 
+
+axy
+
+ ,
+
+t cosh(a) - x sinh(a) a x z
+
+
+
+
+
+(28)
+
+0
+
+B M = (
+
+1
+
+
+
+
+
+)3 - a t z .
+
+t cosh(a) - x sinh(a) a t y
+
+Here  = (t, x, y, z) is the retarded proper time of the charge, fixed by the matching condition (6) of the paper; in Rindler coordinates the equivalent condition is (7). 6. Checks. All items below are reproduced by src/e_b_minkowski.wls; the raw output is recorded in evidence/evidence.md.
+(a) Agreement with the quoted result. Expression (28) coincides term by term with Eq. (14) of the paper. Both the input (8) and Eq. (14) are quoted in the paper from the same sources [9], [13]; the paper does not derive either of them. The agreement is therefore a consistency check of two formulas taken from one source, not an independent verification. Its actual content is the fixing of the convention: the quoted pair is mutually consistent only if the components in (8) are read as coordinate components, without a lapse factor (see item (e)).
+(b) Numerical cross-check. Direct numerical evaluation of (24) at four points of the Rindler wedge (a = 1.3, a = 0.7) gives max |E M Jac - E M exact| = 1.6 × 10-15 and the same for B M , i.e. machine precision.
+(c) Invertibility. The inverse transformation F R  = (J-1)µ(J-1)FµM returns (23) exactly: the symbolic difference is the zero matrix.
+
+8
+
+(d) Maxwell equations. For (28) with the explicit dependence (t, x, y, z) all four vacuum equations were checked with central differences at h = 10-3, 10-4, 10-5:
+
+|tE M - rot B M | : | div E M | : | div B M | :
+|tB M + rot E M | :
+
+5.2 × 10-7  5.2 × 10-9  9.5 × 10-11, 2.4 × 10-6  2.4 × 10-8  2.4 × 10-10, 1.3 × 10-8  1.3 × 10-10  6.9 × 10-13, 3.6 × 10-6  3.6 × 10-8  3.6 × 10-10.
+
+On the first step, h = 10-3  10-4, every residual falls by a factor 100 (99.99, 99.99, 99.7, 100.0 for the four lines in the order written), i.e. as O(h2). On the second step, h = 10-4  10-5, the factors are 54.6, 97.4, 184 and 98.2: the first residual has reached the level  10-10 and div B M the level  10-13, both set by round-off in the evaluation of the
+branch of , so the second step is limited by round-off and not by the discretization. The O(h2) behaviour is thus established on the first step only. Within this accuracy the field (28)
+is a complete vacuum solution.
+
+(e) Orthonormal-frame convention. In the orthonormal frame e^ = -1 , e^ = , ey^ = y, ez^ = z the frame components are F^^ = e^ e^F = -1F, and likewise for the other two components (verified symbolically). Hence, if the numbers in (8) were read as orthonormal components, the coordinate tensor would be  times larger, and by linearity of the tensor law (24) the result (28) would acquire an extra factor  and would no longer agree with Eq. (14). This is an argument, not a numerical check: it shows that the input (8) is to be read as coordinate components, as stated in Sec. 1.
+
+(f) Degeneracy at the horizon. det J-1 =   0 as   0 (see (22)): the Jacobian-based transfer is defined only inside the wedge |t| < x and degenerates on the Rindler horizon.
+
+9
+
+

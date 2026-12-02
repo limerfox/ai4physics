@@ -1,0 +1,14 @@
+det(dx_M/dx_R) = \[Rho]
+det(dx_R/dx_M) = \[Rho]^(-1)
+paper J (Eq. jacobi_matrix) == dx_R/dx_M : True
+F^M via paper J equals F^M via (J^-1) : True
+E^M (Rindler coordinates) = {((-(a*\[Rho]) + Cosh[a*\[Theta] - \[Tau]])*Csch[a*\[Theta] - \[Tau]]^3)/\[Rho]^2, -((a*y*Cosh[\[Tau]]*Csch[a*\[Theta] - \[Tau]]^3)/\[Rho]^2), -((a*z*Cosh[\[Tau]]*Csch[a*\[Theta] - \[Tau]]^3)/\[Rho]^2)}
+B^M (Rindler coordinates) = {0, (a*z*Csch[a*\[Theta] - \[Tau]]^3*Sinh[\[Tau]])/\[Rho]^2, -((a*y*Csch[a*\[Theta] - \[Tau]]^3*Sinh[\[Tau]])/\[Rho]^2)}
+E^M (Minkowski) = {(a*(-t^2 + x^2) - x*Cosh[a*\[Theta]] + t*Sinh[a*\[Theta]])/(t*Cosh[a*\[Theta]] - x*Sinh[a*\[Theta]])^3, (a*x*y)/(t*Cosh[a*\[Theta]] - x*Sinh[a*\[Theta]])^3, (a*x*z)/(t*Cosh[a*\[Theta]] - x*Sinh[a*\[Theta]])^3}
+B^M (Minkowski) = {0, (a*t*z)/(-(t*Cosh[a*\[Theta]]) + x*Sinh[a*\[Theta]])^3, (a*t*y)/(t*Cosh[a*\[Theta]] - x*Sinh[a*\[Theta]])^3}
+round trip (back - F^R) = {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}
+identities = {0, 0, 0, 0}
+numeric max|Delta| = 1.5543122344752192*^-15
+Maxwell check {h, |d_t E - rot B|, |div E|} = {{1/1000, 5.183096174476987*^-7, 2.3780402230721975*^-6}, {1/10000, 5.183874163261493*^-9, 2.3782364966251635*^-8}, {1/100000, 9.488937413593135*^-11, 2.4424906541753444*^-10}}
+orthonormal convention: F^M_ortho - rho F^M_coord = {0}
+orthonormal convention: E^M_ortho / E^M_coord = {\[Rho], \[Rho], \[Rho]}

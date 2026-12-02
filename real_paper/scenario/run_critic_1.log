@@ -1,0 +1,2294 @@
+
+    __( O)>  ● new session · openai gpt://b1gi39jvrih75di87rqs/deepseek-v4-flash/latest
+   \____)    20261202_11 · C:\Users\ForcePC\source\ai\ai4physics\real_paper
+     L L     goose is ready
+I'll start by reading the task and the draft.
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: type scenario\task.md
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: type bus\draft_1.md
+
+С помощью Wolfram посчитай точное выражение для электромагнитного поля в пространстве-времени Минковского, зная выражение для электромагнитного поля в пространстве-времени Риндлера. Используй матрицу перехода Якоби.
+
+Точное выражение для электромагнитного поля в пространстве-времени Риндлера:
+\begin{align} \label{e_rindler}
+\vec{E}^{R} = \frac{1}{\rho \sinh^3 (\tau -a \theta )}
+\begin{pmatrix}
+a \rho - \cosh (\tau -a \theta ) \\
+a y \\
+a z
+\end{pmatrix}, \quad \vec{B}^{R} = 0.
+\end{align}
+
+Результаты запиши в файл e_b_minkowski.texроль: генератор
+раунд: 1
+основано на: AGENTS.md, scenario/task.md, GLOSSARY.md, ONTOLOGY.yaml, research/problem.md, paper/paper.tex, src/e_b_minkowski.wls, evidence/evidence.md, STATUS.md, bus/review_1.md
+
+# Точное поле в пространстве-времени Минковского из поля в пространстве-времени Риндлера
+
+## 1. Что сделано
+
+Задача `scenario/task.md`: по заданному полю в координатах Риндлера
+(`e_rindler`) получить точное поле в координатах Минковского преобразованием
+тензора $F_{\mu\nu}$ матрицей Якоби; результат записать в `e_b_minkowski.tex`.
+
+Вычисление выполнено в Wolfram Language двумя независимыми путями:
+
+1. `src/e_b_minkowski.wls` — прогон `wolframscript -file src/e_b_minkowski.wls`,
+   exit 0, полный вывод в `evidence/evidence.md`.
+2. Отдельный вызов `tool-mcp-wolfram` (`wolfram_to_tex`), где тензорное
+   преобразование собрано с нуля, без обращения к скрипту; вывод записан в
+   `evidence/evidence.md`, раздел «Независимый расчёт через tool-mcp-wolfram».
+
+Оба пути дают одинаковый результат.
+
+## 2. Обозначения и конвенции
+
+Координаты Минковского $(t,x,y,z)$, $ds^{2}=dt^{2}-dx^{2}-dy^{2}-dz^{2}$;
+координаты Риндлера $(\tau,\rho,y,z)$, $ds^{2}=\rho^{2}d\tau^{2}-d\rho^{2}-dy^{2}-dz^{2}$.
+Преобразование (`coordinate_transformation` статьи):
+
+$$t=\rho\sinh\tau,\qquad x=\rho\cosh\tau,\qquad y=y,\qquad z=z,$$
+
+обратно в клине $|t|<x$, $\rho>0$:
+
+$$\rho=\sqrt{x^{2}-t^{2}},\qquad \cosh\tau=\frac{x}{\rho},\qquad \sinh\tau=\frac{t}{\rho}.$$
+
+Компоненты поля — координатные компоненты тензора:
+$F_{ti}=E_{i}$, $F_{ij}=-\varepsilon_{ijk}B_{k}$; в координатах Риндлера
+$F_{\tau i}=E^{R}_{i}$ без множителя $\rho$.
+
+## 3. Матрица Якоби
+
+Матрица статьи (`jacobi_matrix`) — это $\partial x^{\mu}_{R}/\partial x^{\nu}_{M}$:
+
+$$J^{\mu}{}_{\nu}=\frac{\partial x^{\mu}_{R}}{\partial x^{\nu}_{M}}=
+\begin{pmatrix}
+\dfrac{\cosh\tau}{\rho} & -\dfrac{\sinh\tau}{\rho} & 0 & 0\\[2mm]
+-\sinh\tau & \cosh\tau & 0 & 0\\
+0 & 0 & 1 & 0\\
+0 & 0 & 0 & 1
+\end{pmatrix},
+\qquad \det J=\frac{1}{\rho}.$$
+
+Обратная к ней — прямое преобразование $\partial x^{\mu}_{M}/\partial x^{\nu}_{R}$:
+
+$$(J^{-1})^{\mu}{}_{\nu}=
+\begin{pmatrix}
+\rho\cosh\tau & \sinh\tau & 0 & 0\\
+\rho\sinh\tau & \cosh\tau & 0 & 0\\
+0 & 0 & 1 & 0\\
+0 & 0 & 0 & 1
+\end{pmatrix},
+\qquad \det J^{-1}=\rho.$$
+
+Проверено символьно: матрицы взаимно обратны, `paper J == dx_R/dx_M : True`,
+`F^M via paper J equals F^M via (J^-1) : True`. Так как $\det J^{-1}=\rho\to 0$
+при $\rho\to 0$, преобразование покрывает только клин $|t|<x$ и вырождается
+на горизонте Риндлера.
+
+## 4. Тензорный закон и промежуточный результат
+
+$$F^{M}_{\mu\nu}=J^{\sigma}{}_{\mu}J^{\rho}{}_{\nu}F^{R}_{\sigma\rho}
+=\frac{\partial x^{\sigma}_{R}}{\partial x^{\mu}_{M}}\frac{\partial x^{\rho}_{R}}{\partial x^{\nu}_{M}}F^{R}_{\sigma\rho}.$$
+
+Подстановка поля Риндлера $\vec E^{R}=\bigl(a\rho-\cosh(\tau-a\theta),\,ay,\,az\bigr)/\bigl(\rho\sinh^{3}(\tau-a\theta)\bigr)$,
+$\vec B^{R}=0$ даёт поле, ещё выраженное через координаты Риндлера:
+
+$$\vec E^{M}=\frac{1}{\rho^{2}\sinh^{3}(\tau-a\theta)}
+\begin{pmatrix}
+a\rho-\cosh(\tau-a\theta)\\
+a\,y\cosh\tau\\
+a\,z\cosh\tau
+\end{pmatrix},
+\qquad
+\vec B^{M}=\frac{1}{\rho^{2}\sinh^{3}(\tau-a\theta)}
+\begin{pmatrix}
+0\\
+-a\,z\sinh\tau\\
+a\,y\sinh\tau
+\end{pmatrix}.$$
+
+Покомпонентно: $E^{M}_{x}=E^{R}_{\rho}/\rho$, $E^{M}_{y}=E^{R}_{y}\cosh\tau/\rho$,
+$B^{M}_{y}=-E^{R}_{z}\sinh\tau/\rho$, $B^{M}_{z}=E^{R}_{y}\sinh\tau/\rho$.
+Магнитное поле появляется при $\vec B^{R}=0$, потому что матрица Якоби
+перемешивает направления $\tau$ и $\rho$.
+
+## 5. Точное поле в координатах Минковского
+
+Использованы точные тождества (проверены символьно, `identities = {0,0,0,0}`):
+
+$$\sinh(\tau-a\theta)=\frac{t\cosh(a\theta)-x\sinh(a\theta)}{\rho},
+\qquad
+\cosh(\tau-a\theta)=\frac{x\cosh(a\theta)-t\sinh(a\theta)}{\rho},$$
+
+откуда $\rho^{3}\sinh^{3}(\tau-a\theta)=\bigl(t\cosh(a\theta)-x\sinh(a\theta)\bigr)^{3}$.
+Итог:
+
+$$\boxed{
+\begin{aligned}
+\vec E^{M}&=\frac{1}{\bigl(t\cosh(a\theta)-x\sinh(a\theta)\bigr)^{3}}
+\begin{pmatrix}
+a\,(x^{2}-t^{2})-x\cosh(a\theta)+t\sinh(a\theta)\\
+a\,x\,y\\
+a\,x\,z
+\end{pmatrix},\\[2mm]
+\vec B^{M}&=\frac{1}{\bigl(t\cosh(a\theta)-x\sinh(a\theta)\bigr)^{3}}
+\begin{pmatrix}
+0\\
+-a\,t\,z\\
+a\,t\,y
+\end{pmatrix}.
+\end{aligned}}$$
+
+Здесь $\theta=\theta(t,x,y,z)$ — запаздывающее собственное время заряда,
+определяемое условием `connection_minkowski` статьи; в координатах Риндлера
+эквивалентное условие — `connection_rindler`.
+
+## 6. Проверки
+
+Все пункты воспроизводятся `src/e_b_minkowski.wls`; вывод — в `evidence/evidence.md`.
+
+1. **Совпадение с известным результатом.** Выражение из п. 5 совпадает почленно
+   с Eq. `e_b_minkowski` статьи, полученным независимо из уравнений Максвелла
+   в координатах Минковского. Независимый расчёт через `tool-mcp-wolfram` даёт
+   те же компоненты.
+2. **Численная сверка.** Прямое численное вычисление тензорного закона в четырёх
+   точках клина Риндлера ($a=1.3$, $a\theta=0.7$):
+   `numeric max|Delta| = 1.5543122344752192*^-15` для $\vec E^{M}$ и $\vec B^{M}$.
+3. **Обратимость.** Обратное преобразование возвращает исходное поле Риндлера:
+   `round trip (back - F^R)` — нулевая матрица $4\times4$.
+4. **Уравнения Максвелла.** Для итогового поля с явной зависимостью
+   $\theta(t,x,y,z)$ проверены $\partial_{t}\vec E^{M}=\operatorname{rot}\vec B^{M}$
+   и $\operatorname{div}\vec E^{M}=0$ центральными разностями при
+   $h=10^{-3},10^{-4},10^{-5}$. Невязки приведены отдельно по уравнениям:
+
+   | $h$ | $\lvert\partial_{t}\vec E^{M}-\operatorname{rot}\vec B^{M}\rvert$ | $\lvert\operatorname{div}\vec E^{M}\rvert$ |
+   | --- | --- | --- |
+   | $10^{-3}$ | $5.183\times10^{-7}$ | $2.378\times10^{-6}$ |
+   | $10^{-4}$ | $5.184\times10^{-9}$ | $2.378\times10^{-8}$ |
+   | $10^{-5}$ | $9.489\times10^{-11}$ | $2.442\times10^{-10}$ |
+
+   Обе убывают как $O(h^{2})$.
+5. **Ортонормированная конвенция.** В ортонормированном базисе
+   $e_{\hat\tau}=\rho^{-1}\partial_{\tau}$, $e_{\hat\rho}=\partial_{\rho}$,
+   $e_{\hat y}=\partial_{y}$, $e_{\hat z}=\partial_{z}$ имеем
+   $F_{\tau i}=\rho\,E^{R}_{\hat i}$, то есть всё поле Риндлера умножается на
+   $\rho$ относительно п. 4. Расчёт подтверждает
+   `F^M_ortho - rho F^M_coord = {0}` и `E^M_ortho / E^M_coord = {rho, rho, rho}`:
+   в этой конвенции результат приобрёл бы лишний множитель $\rho$ и перестал бы
+   совпадать с Eq. `e_b_minkowski`. Поэтому вход `e_rindler` читается как
+   координатные компоненты.
+6. **Вырождение на горизонте.** $\det J^{-1}=\rho\to 0$ при $\rho\to 0$:
+   перенос матрицей Якоби определён только внутри клина $|t|<x$ и вырождается
+   на горизонте Риндлера.
+
+## 7. Артефакты
+
+| Файл | Содержание |
+| --- | --- |
+| `e_b_minkowski.tex` | Фрагмент статьи: обозначения, матрицы Якоби, тензорный закон, промежуточный результат, итоговое поле, проверки. |
+| `src/e_b_minkowski.wls` | Скрипт Wolfram Language, 9 блоков вычислений. |
+| `evidence/evidence.md` | Вывод скрипта, независимый расчёт `tool-mcp-wolfram`, лог сборки. |
+| `_build_test/` | `paper_test.tex` (копия `paper.tex` + `\input{e_b_minkowski}`), заглушка `figures/penrose.png`, логи. |
+
+Сборка фрагмента в составе статьи: `pdflatex -interaction=nonstopmode paper_test.tex`
+→ `Output written on paper_test.pdf (9 pages, 376014 bytes)`, ошибок нет,
+`Missing character` нет, неразрешённых ссылок нет.
+
+## 8. Границы результата
+
+- Результат получен в единицах $c=1$ и сигнатуре $(+,-,-,-)$.
+- Формулы п. 5 записаны для точек клина Риндлера $|t|<x$; продолжение за клин
+  в этой задаче не вычислялось.
+- $\theta(t,x,y,z)$ не выражено явно: оно определяется условием
+  `connection_minkowski`. Явная зависимость использована только в численной
+  проверке уравнений Максвелла (п. 6.4).
+- Асимптотики M1–M3 и проверка гипотезы Г1 в задачу раунда не входят.Читаю артефакты черновика и структуру проекта.
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: dir /b & echo ---- & dir /b src evidence bus scenario 2>nul
+
+AGENTS.md
+bus
+diary.md
+edits_proposed.md
+evidence
+e_b_minkowski.tex
+GLOSSARY.md
+lit
+ONTOLOGY.yaml
+paper
+REPORT_TEMPLATE.md
+research
+response.md
+review.md
+scenario
+src
+STATUS.md
+_build_test
+---- 
+e_b_minkowski.wls
+jacobian_check.py
+evidence.md
+_run_e_b.txt
+draft_1.md
+draft_2.md
+INDEX.md
+review_1.md
+review_2.md
+journal.log
+roles
+run_critic_1.log
+run_generator_1.log
+run_scenario.sh
+state
+task.md
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: type bus\run_scenario.sh & echo ==== & dir /b bus\roles bus\state
+
+The system cannot find the file specified.
+==== 
+File Not Found
+
+Command exited with code 1
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: echo == src == & dir /b src & echo == evidence == & dir /b evidence & echo == bus == & dir /b bus & echo == scenario == & dir /b scenario
+
+== src == 
+e_b_minkowski.wls
+jacobian_check.py
+== evidence == 
+evidence.md
+_run_e_b.txt
+== bus == 
+draft_1.md
+draft_2.md
+INDEX.md
+review_1.md
+review_2.md
+== scenario == 
+journal.log
+roles
+run_critic_1.log
+run_generator_1.log
+run_scenario.sh
+state
+task.md
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: type scenario\run_scenario.sh
+
+#!/usr/bin/env bash
+# Сценарий «генератор — критик» без участия человека.
+#
+#   bash scenario/run_scenario.sh                         # обычный запуск
+#   tmux new -d -s hw3 'bash scenario/run_scenario.sh'    # запуск, который переживает обрыв связи
+#   tmux attach -t hw3                                    # вернуться к сеансу
+#
+# Роли по очереди пишут на общую шину bus/: генератор — draft_N.md, критик — review_N.md.
+# Сценарий останавливается, когда критик принял черновик или исчерпаны раунды.
+# Состояние хранится в scenario/state: прерванный сценарий при повторном запуске продолжается.
+set -u
+cd "$(dirname "$0")/.."
+
+MODEL="${MODEL:-deepseek}"
+MAX_ROUNDS="${MAX_ROUNDS:-3}"
+BUS=bus
+LOG=scenario/journal.log
+STATE=scenario/state
+mkdir -p "$BUS"
+
+log() { printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$LOG"; }
+
+# запись на шину регистрируется с контрольной суммой: по ней видно, кто и когда что написал
+register() {
+  local role="$1" file="$2"
+  if [ -f "$file" ]; then
+    local sum; sum="$(shasum -a 256 "$file" | cut -c1-16)"
+    printf '%s | %s | %s | sha256 %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$role" "$file" "$sum" >> "$BUS/INDEX.md"
+  else
+    log "ошибка: роль «$role» не записала $file"
+  fi
+}
+
+role() {   # role <имя> <раунд>
+  local name="$1" round="$2" prev=$(( $2 - 1 ))
+  local prompt; prompt="$(sed -e "s/{round}/$round/g" -e "s/{prev}/$prev/g" "scenario/roles/$name.md")"
+  log "раунд $round: $name начал"
+  ai4science run -m "$MODEL" "$prompt" > "scenario/run_${name}_${round}.log" 2>&1
+  log "раунд $round: $name закончил, код $?"
+}
+
+round=1; step=generator
+if [ -f "$STATE" ]; then
+  read -r round step < "$STATE"
+  [ "$round" = done ] && { log "сценарий уже завершён: $step"; exit 0; }
+  log "продолжение после остановки: раунд $round, шаг $step"
+else
+  log "начало сценария: модель $MODEL, раундов не больше $MAX_ROUNDS"
+fi
+
+while [ "$round" -le "$MAX_ROUNDS" ]; do
+  if [ "$step" = generator ]; then
+    role generator "$round"
+    register генератор "$BUS/draft_$round.md"
+    step=critic; echo "$round $step" > "$STATE"
+  fi
+  role critic "$round"
+  register критик "$BUS/review_$round.md"
+  if head -1 "$BUS/review_$round.md" 2>/dev/null | grep -q '^ВЕРДИКТ: принято'; then
+    log "итог: черновик принят в раунде $round"
+    echo "done принято в раунде $round" > "$STATE"
+    exit 0
+  fi
+  log "раунд $round: критик отклонил черновик"
+  round=$(( round + 1 )); step=generator; echo "$round $step" > "$STATE"
+done
+log "итог: раунды исчерпаны, черновик не принят"
+echo "done не принят за $MAX_ROUNDS раундов" > "$STATE"
+exit 1
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: type scenario\roles\critic.md
+
+Ты — критик в сценарии из двух ролей. Раунд {round}. Черновик писал другой агент; его слова о
+качестве работы доказательством не считаются.
+
+1. Прочитай scenario/task.md и bus/draft_{round}.md.
+2. Проверь черновик инструментами, а не мнением:
+   - проверь вычисленное выражение с помощью Wolfram подходящим инструментом;
+   - проверь требования задачи к объёму и содержанию.
+3. Запиши на шину файл bus/review_{round}.md. Первая строка файла — ровно одна из двух:
+   ВЕРДИКТ: принято
+   ВЕРДИКТ: отклонено
+   Далее: роль, раунд, чем проверено (инструмент или команда и её вывод), список замечаний
+   с номерами строк. «Принято» ставится, только если замечаний нет.
+4. Черновик не исправляй. Закончи одной строкой: «рецензия записана».
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: type e_b_minkowski.tex
+
+% =====================================================================
+%  e_b_minkowski.tex
+%  Exact electromagnetic field in Minkowski spacetime obtained from the
+%  Rindler field by transforming the tensor F_{mu nu} with the Jacobian.
+%
+%  Fragment for \input{...} inside paper.tex: no preamble, English text,
+%  because paper.tex loads [T1]{fontenc} and [english]{babel}.
+%  References \eqref{jacobi_matrix}, \eqref{e_rindler}, \eqref{e_b_minkowski},
+%  \eqref{connection_minkowski}, \eqref{connection_rindler} point to equations
+%  of paper.tex and resolve only when the fragment is \input there.
+%  Units: c = 1; metric signature (+,-,-,-).
+%  Reproducibility: src/e_b_minkowski.wls (wolframscript -file ...).
+%  Status: [generated] Wolfram Language; checks in Sec. 6, raw output in
+%          evidence/evidence.md.
+% =====================================================================
+
+\subsection*{Exact field in Minkowski spacetime from the Rindler field}
+
+\noindent\textbf{1. Notation and conventions.}
+Minkowski coordinates $(t,x,y,z)$ with $ds^{2} = dt^{2} - dx^{2} - dy^{2} - dz^{2}$;
+Rindler coordinates $(\tau,\rho,y,z)$ with $ds^{2} = \rho^{2}d\tau^{2} - d\rho^{2} - dy^{2} - dz^{2}$.
+The coordinate change is
+\begin{align}
+t = \rho\sinh\tau, \qquad x = \rho\cosh\tau, \qquad y = y, \qquad z = z ,
+\label{frag_coord}
+\end{align}
+so that inside the Rindler wedge ($|t| < x$, $\rho > 0$)
+\begin{align}
+\rho = \sqrt{x^{2} - t^{2}}, \qquad
+\cosh\tau = \frac{x}{\rho}, \qquad
+\sinh\tau = \frac{t}{\rho} .
+\label{frag_inv_coord}
+\end{align}
+Throughout, the field components are \emph{coordinate} components of the tensor,
+\begin{align}
+F_{t i} = E_{i}, \qquad F_{i j} = -\varepsilon_{i j k} B_{k}
+\qquad (i,j,k = x,y,z),
+\label{frag_conv_mink}
+\end{align}
+and likewise in Rindler coordinates $F_{\tau i} = E^{R}_{i}$ for $i = \rho,y,z$,
+with no lapse factor. This is the convention in which the transformation below
+reproduces Eq.~\eqref{e_b_minkowski} of the paper; the alternative
+orthonormal-frame convention is discussed in Sec.~6(e).
+
+\noindent\textbf{2. Jacobian matrices.}
+Following Eq.~\eqref{jacobi_matrix} of the paper we take
+\begin{align}
+J^{\mu}{}_{\nu} = \frac{\partial x^{\mu}_{R}}{\partial x^{\nu}_{M}} =
+\begin{pmatrix}
+\dfrac{\cosh\tau}{\rho} & -\dfrac{\sinh\tau}{\rho} & 0 & 0\\[2mm]
+-\sinh\tau & \cosh\tau & 0 & 0\\
+0 & 0 & 1 & 0\\
+0 & 0 & 0 & 1
+\end{pmatrix},
+\qquad
+\det J = \frac{1}{\rho},
+\label{frag_jacobi_paper}
+\end{align}
+and its inverse, the direct matrix
+\begin{align}
+(J^{-1})^{\mu}{}_{\nu} = \frac{\partial x^{\mu}_{M}}{\partial x^{\nu}_{R}} =
+\begin{pmatrix}
+\rho\cosh\tau & \sinh\tau & 0 & 0\\
+\rho\sinh\tau & \cosh\tau & 0 & 0\\
+0 & 0 & 1 & 0\\
+0 & 0 & 0 & 1
+\end{pmatrix},
+\qquad
+\det J^{-1} = \rho .
+\label{frag_jacobi_direct}
+\end{align}
+The two matrices are exact inverses of each other (verified symbolically), so the
+choice between them only fixes the direction in which the tensor law is written.
+Since $\det J^{-1} = \rho \to 0$ as $\rho \to 0$, the map
+\eqref{frag_coord} is not a globally invertible change of coordinates: it covers
+only the wedge $|t| < x$, and the Jacobian degenerates on the Rindler horizon
+$\rho = 0$.
+
+\noindent\textbf{3. Field tensor in Rindler coordinates.}
+The input field is Eq.~\eqref{e_rindler} of the paper with $\vec B^{R} = 0$:
+\begin{align}
+F^{R}_{\tau\rho} = E^{R}_{\rho}, \qquad
+F^{R}_{\tau y} = E^{R}_{y}, \qquad
+F^{R}_{\tau z} = E^{R}_{z}, \qquad
+F^{R}_{\rho y} = F^{R}_{\rho z} = F^{R}_{y z} = 0 .
+\label{frag_FR}
+\end{align}
+
+\noindent\textbf{4. Transformation of the tensor.}
+With the Jacobian \eqref{frag_jacobi_paper} the tensor law reads
+\begin{align}
+F^{M}_{\mu\nu}
+= J^{\sigma}{}_{\mu}\, J^{\rho}{}_{\nu}\, F^{R}_{\sigma\rho}
+= \frac{\partial x^{\sigma}_{R}}{\partial x^{\mu}_{M}}\,
+  \frac{\partial x^{\rho}_{R}}{\partial x^{\nu}_{M}}\,
+  F^{R}_{\sigma\rho} ,
+\label{frag_tensor_law}
+\end{align}
+which is the form used in the paper. Substituting \eqref{frag_FR} into
+\eqref{frag_tensor_law} gives the intermediate result, i.e.\ the Minkowski field
+still expressed through Rindler coordinates:
+\begin{align}
+\vec E^{M} &=
+\frac{1}{\rho^{2}\sinh^{3}(\tau - a\theta)}
+\begin{pmatrix}
+a\rho - \cosh(\tau - a\theta)\\[1mm]
+a\,y\,\cosh\tau\\[1mm]
+a\,z\,\cosh\tau
+\end{pmatrix},
+\label{frag_EM_rindler_coords}\\[1mm]
+\vec B^{M} &=
+\frac{1}{\rho^{2}\sinh^{3}(\tau - a\theta)}
+\begin{pmatrix}
+0\\[1mm]
+-\,a\,z\,\sinh\tau\\[1mm]
+a\,y\,\sinh\tau
+\end{pmatrix}.
+\label{frag_BM_rindler_coords}
+\end{align}
+The structure of the transformation is transparent here:
+$E^{M}_{x} = E^{R}_{\rho}/\rho$, $E^{M}_{y} = E^{R}_{y}\cosh\tau/\rho$,
+$B^{M}_{y} = -E^{R}_{z}\sinh\tau/\rho$, $B^{M}_{z} = E^{R}_{y}\sinh\tau/\rho$.
+A magnetic field appears in Minkowski coordinates although $\vec B^{R} = 0$,
+because the Jacobian mixes the $\tau$ and $\rho$ directions.
+
+\noindent\textbf{5. Passage to Minkowski coordinates.}
+The substitution uses the exact identities (verified symbolically)
+\begin{align}
+\sinh(\tau - a\theta) = \frac{t\cosh(a\theta) - x\sinh(a\theta)}{\rho}, \qquad
+\cosh(\tau - a\theta) = \frac{x\cosh(a\theta) - t\sinh(a\theta)}{\rho},
+\label{frag_identities}
+\end{align}
+whence in particular $\rho^{3}\sinh^{3}(\tau - a\theta)
+= \bigl(t\cosh(a\theta) - x\sinh(a\theta)\bigr)^{3}$.
+Inserting \eqref{frag_inv_coord} and \eqref{frag_identities} into
+\eqref{frag_EM_rindler_coords}--\eqref{frag_BM_rindler_coords} yields the
+\emph{exact} field in Minkowski spacetime:
+\begin{align}
+\boxed{
+\begin{aligned}
+\vec E^{M} &= \frac{1}{\bigl(t\cosh(a\theta) - x\sinh(a\theta)\bigr)^{3}}
+\begin{pmatrix}
+a\,(x^{2} - t^{2}) - x\cosh(a\theta) + t\sinh(a\theta)\\[1mm]
+a\,x\,y\\[1mm]
+a\,x\,z
+\end{pmatrix},\\[2mm]
+\vec B^{M} &= \frac{1}{\bigl(t\cosh(a\theta) - x\sinh(a\theta)\bigr)^{3}}
+\begin{pmatrix}
+0\\[1mm]
+-\,a\,t\,z\\[1mm]
+a\,t\,y
+\end{pmatrix}.
+\end{aligned}}
+\label{frag_e_b_minkowski_result}
+\end{align}
+Here $\theta = \theta(t,x,y,z)$ is the retarded proper time of the charge, fixed
+by the matching condition \eqref{connection_minkowski} of the paper; in Rindler
+coordinates the equivalent condition is \eqref{connection_rindler}.
+
+\noindent\textbf{6. Checks.}
+All items below are reproduced by \texttt{src/e\_b\_minkowski.wls}; the raw
+output is recorded in \texttt{evidence/evidence.md}.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Agreement with the known result.} Expression
+\eqref{frag_e_b_minkowski_result} coincides term by term with
+Eq.~\eqref{e_b_minkowski} of the paper, which was obtained independently by
+solving the Maxwell equations in Minkowski coordinates.
+\item \emph{Numerical cross-check.} Direct numerical evaluation of
+\eqref{frag_tensor_law} at four points of the Rindler wedge
+($a = 1.3$, $a\theta = 0.7$) gives
+$\max|\vec E^{M}_{\text{Jac}} - \vec E^{M}_{\text{exact}}| = 1.6\times10^{-15}$
+and the same for $\vec B^{M}$, i.e.\ machine precision.
+\item \emph{Invertibility.} The inverse transformation
+$F^{R}_{\sigma\rho} = (J^{-1})^{\mu}{}_{\sigma}(J^{-1})^{\nu}{}_{\rho}F^{M}_{\mu\nu}$
+returns \eqref{frag_FR} exactly: the symbolic difference is the zero matrix.
+\item \emph{Maxwell equations.} For \eqref{frag_e_b_minkowski_result} with the
+explicit dependence $\theta(t,x,y,z)$ the vacuum equations
+$\partial_{t}\vec E^{M} = \operatorname{rot}\vec B^{M}$ and
+$\operatorname{div}\vec E^{M} = 0$ were checked with central differences at
+$h = 10^{-3}, 10^{-4}, 10^{-5}$. The residuals of the two equations are
+listed separately:
+\begin{align*}
+|\partial_{t}\vec E^{M} - \operatorname{rot}\vec B^{M}| &:\quad
+5.2\times10^{-7} \;\to\; 5.2\times10^{-9} \;\to\; 9.5\times10^{-11},\\
+|\operatorname{div}\vec E^{M}| &:\quad
+2.4\times10^{-6} \;\to\; 2.4\times10^{-8} \;\to\; 2.4\times10^{-10},
+\end{align*}
+both decreasing as $O(h^{2})$ and vanishing in the limit $h \to 0$.
+\item \emph{Orthonormal-frame convention.} In the orthonormal frame
+$e_{\hat\tau} = \rho^{-1}\partial_{\tau}$, $e_{\hat\rho} = \partial_{\rho}$,
+$e_{\hat y} = \partial_{y}$, $e_{\hat z} = \partial_{z}$ one has
+$F_{\tau i} = \rho\, E^{R}_{\hat i}$, i.e.\ the whole Rindler field is multiplied
+by $\rho$ relative to \eqref{frag_FR}. The computation confirms that this
+convention gives $F^{M}_{\text{orth}} = \rho\, F^{M}_{\text{coord}}$, so the
+result \eqref{frag_e_b_minkowski_result} would acquire an extra factor $\rho$
+and would no longer agree with Eq.~\eqref{e_b_minkowski}. Hence the input
+\eqref{e_rindler} is to be read as coordinate components, as stated in Sec.~1.
+\item \emph{Degeneracy at the horizon.} $\det J^{-1} = \rho \to 0$ as
+$\rho \to 0$ (see \eqref{frag_jacobi_direct}): the Jacobian-based transfer is
+defined only inside the wedge $|t| < x$ and degenerates on the Rindler horizon.
+\end{enumerate}Проверяю, что в статье действительно есть те уравнения, на которые ссылается черновик.
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: findstr /n "e_b_minkowski e_rindler jacobi_matrix connection_minkowski connection_rindler" paper\paper.tex
+
+138:\begin{align} \label{connection_minkowski}
+142:\begin{align} \label{connection_rindler}
+182:\begin{align} \label{e_rindler}
+205:\begin{align} \label{jacobi_matrix}
+217:\begin{align} \label{jacobi_matrix_first_variant}
+227:Combining Eqs.~\eqref{e_limit_rindler}--\eqref{jacobi_matrix_first_variant}, one finds
+247:\begin{align} \label{e_b_minkowski}
+278:{\bf 4.} We now demonstrate that radiation is indeed present and is emitted into the region beyond the Rindler wedge. This becomes manifest when the problem is analyzed in Minkowski coordinates using the corresponding expressions for the electromagnetic fields. The crucial point is that the expressions (\ref{e_b_minkowski}) remain valid not only inside the Rindler wedge, but also in the complementary regions of Minkowski spacetime lying beyond it.
+285:In this regime, the leading asymptotic behavior of the electromagnetic fields can likewise be obtained from Eq.~(\ref{e_b_minkowski}) together with the matching condition (\ref{connection_minkowski}) in the limit $t\to \infty$, now evaluated in the region beyond the Rindler wedge:
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: powershell -Command "Get-Content paper\paper.tex | Select-Object -Skip 130 -First 130"
+
+The coordinate transformation between these systems,
+\begin{align} \label{coordinate_transformation}
+t = \rho \sinh \tau, \qquad x = \rho \cosh \tau,
+\end{align}
+(with $y$ and $z$ unchanged) does not reduce to a trivial transformation at infinities ($t\to\pm \infty$, $x\to \pm \infty$) and, thus, is not quite a proper gauge transformation. Such a transformation can modify the asymptotic behavior of the fields and, consequently, the associated stress�?"energy flux at infinity. The purpose of this work is to analyze this possibility in detail and to clarify in what sense the homogeneously accelerating charge does create electromagnetic radiation, whereas in the Rindler wedge the radiation is absent \cite{Pauli,Kalinov,Akhmedov:2025}.
+
+To analyze this situation, one must first identify the relevant asymptotic regions. In both descriptions, the electromagnetic field is nonvanishing only at spacetime points satisfying the matching (retardation) condition, which enforces a lightlike separation between the emission and observation points. In Minkowski coordinates, this condition takes the form
+\begin{align} \label{connection_minkowski}
+\left(t-\frac{\sinh (a \theta )}{a}\right)^2 = \left(x - \frac{\cosh (a \theta )}{a}\right)^2+y^2+z^2.
+\end{align}
+Here $\theta$ is the proper time of emission and $(t,x,y,z)$ is the observation point. We set the speed of light to one. Applying the transformation \eqref{coordinate_transformation}, one obtains the corresponding relation in Rindler coordinates:
+\begin{align} \label{connection_rindler}
+    \cosh (\tau -a \theta ) = \frac{a}{2 \rho} \left(\rho^2 + y^2 + z^2 + a^{-2} \right),
+\end{align}
+where $(\tau, \rho, y, z)$ is the observation point within the Rindler wedge.
+
+{\bf 3.} Analysis of these relations within the Rindler wedge reveals two distinct asymptotic regimes. In Rindler coordinates, for $\tau \to \pm \infty$,
+\begin{enumerate}[label=\text{R\arabic*.}, ref=R\arabic*]
+\item
+$\rho \approx e^{\pm (\tau - a \theta)} \left(1 - \frac{1 + a^2 (y^2 + z^2) e^{\pm 2 a \theta}}{e^{\pm 2 \tau}} \right),
+\quad y, z \ll \rho,$
+\label{item_rindler_1}
+\item
+$y^2+z^2 \approx a^{-1} \rho e^{\pm (\tau - a \theta)} \left( \frac{1}{2} \pm \frac{\sinh(a \theta) e^{\pm a \theta}}{e^{\pm 2 \tau}} \right),
+\quad \rho^2 \ll y^2+z^2, \quad \rho \not\to 0.$
+\label{item_rindler_2}
+\end{enumerate}
+
+The corresponding regimes in Minkowski coordinates, for $t \to \pm \infty$, are
+\begin{enumerate}[label=\text{M\arabic*.}, ref=M\arabic*]
+\item
+$t \approx \pm x \mp a^{-1} e^{\mp a \theta}$,
+\quad $y^2 + z^2 \ll a^{-1} x,$
+\label{item_minkowski_1}
+\item
+$t \approx \pm x \mp a^{-1} e^{\mp a \theta} \pm \frac{y^2 + z^2}{x}$,
+\quad $y^2 + z^2 \sim a^{-1} x.$
+\label{item_minkowski_2}
+\end{enumerate}
+These limits are in one-to-one correspondence: \ref{item_rindler_1} with \ref{item_minkowski_1}, and \ref{item_rindler_2} with \ref{item_minkowski_2}. Note that both sets of events $(\tau, \rho, y, z)$ and $(t, x, y, z)$ lie in the same Rindler wedge.
+
+We now illustrate the comparison using the first regime, \ref{item_rindler_1} and \ref{item_minkowski_1}, which corresponds to the right future lightlike infinity $\mathcal{J}^{+}$ on the Penrose diagram, with small values of the transverse coordinates $y$ and $z$ (see Fig.~\ref{figure:penrose}). The second regime, \ref{item_rindler_2} and \ref{item_minkowski_2}, corresponds instead to the asymptotic region characterized by large transverse coordinates $y$ and $z$.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.4\textwidth]{penrose.png}
+    \caption{The Penrose diagram of Minkowski spacetime illustrating the asymptotic regions M1 and M3, together with the worldline of the charge, provides a useful geometric interpretation. The wavy lines represent tentative electromagnetic radiation propagating along the future light cone, extending into regions that lie beyond the Rindler wedge.}
+    \label{figure:penrose}
+\end{figure}
+
+In Rindler coordinates, the magnetic field vanishes, while the electric field is nonzero \cite{Akhmedov:2025}, \cite{Kalinov}:
+\begin{align} \label{e_rindler}
+\vec{E}^{R} = \frac{1}{\rho \sinh^3 (\tau -a \theta )}
+\begin{pmatrix}
+a \rho - \cosh (\tau -a \theta ) \\
+a y \\
+a z
+\end{pmatrix}, \quad \vec{B}^{R} = 0.
+\end{align}
+Here the superscript $R$ means that the fields are defined in the Rindler corrdinates.
+In the regime \ref{item_rindler_1}, corresponding to $\rho \to \infty$, the leading asymptotics are
+\begin{align} \label{e_limit_rindler}
+\vec{E}^{R} \simeq \pm 4 a e^{\mp 3 (\tau - a \theta)}
+\begin{pmatrix}
+1 \\
+2 a y e^{\mp (\tau - a \theta)} \\
+2 a z e^{\mp (\tau - a \theta)}
+\end{pmatrix}, \quad \vec{B}^{R} = 0.
+\end{align}
+The transformation of the electromagnetic tensor between the two coordinate systems is given by
+\begin{align}
+F_{\mu \nu}^{M} = J^{\sigma}_{\mu} F_{\sigma \rho}^{R} J^{\rho}_{\nu},
+\end{align}
+with the Jacobian equal to
+\begin{align} \label{jacobi_matrix}
+J^{\mu}_{\nu} =
+\begin{pmatrix}
+\frac{\cosh(\tau)}{\rho} & \frac{-\sinh(\tau)}{\rho} & 0 & 0 \\
+-\sinh(\tau) & \cosh(\tau) & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{pmatrix}, 
+\end{align}
+for the two frames under consideration. 
+
+In the limit \ref{item_rindler_1}, the Jacobian behaves asymptotically as
+\begin{align} \label{jacobi_matrix_first_variant}
+J^{\mu}_{\nu} \simeq
+\begin{pmatrix}
+\frac{a e^{\pm a \theta}}{2} \left(1 + \frac{1 + a^2 (y^2 + z^2) e^{\pm 2 a \theta}}{e^{\pm 2 \tau}} \right) &
+\mp \frac{a e^{\pm a \theta}}{2} \left(1 + \frac{-1 + a^2 (y^2 + z^2) e^{\pm 2 a \theta}}{e^{\pm 2 \tau}} \right) & 0 & 0 \\
+\mp \left( \frac{e^{\pm \tau}}{2} - e^{\mp \tau} \right) & e^{\pm \tau} & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{pmatrix}.
+\end{align}
+Combining Eqs.~\eqref{e_limit_rindler}--\eqref{jacobi_matrix_first_variant}, one finds
+\begin{align}
+\vec{E}^{M} \simeq \pm 4 a^2 e^{\mp 4 (\tau - a \theta)}
+\begin{pmatrix}
+1 \\
+a y e^{\pm a \theta} \\
+a z e^{\pm a \theta}
+\end{pmatrix},
+\quad
+\vec{B}^{M} \simeq 4 a^2 e^{\mp 4 (\tau - a \theta)}
+\begin{pmatrix}
+0 \\
+- a z e^{\pm a \theta} \\
+a y e^{\pm a \theta}
+\end{pmatrix}.
+\end{align}
+Here the superscript $M$ means that the fields are defined in the Minkowski corrdinates.
+
+Thus, one obtains a nonvanishing magnetic field. Furthermore,
+after using the matching relation $e^{\pm \tau} \approx a \rho e^{\pm a \theta}$ valid in this limit and subsequently expressing the result in Minkowski coordinates, one recovers the same asymptotic expressions. Indeed, the electric and magnetic fields in Minkowski coordinates are given by \cite{Akhmedov:2025}, \cite{Kalinov}:
+\begin{align} \label{e_b_minkowski}
+\vec{E}^{M} &= \frac{1}{(t \cosh(a \theta) - x \sinh (a \theta ))^3}
+\begin{pmatrix}
+a (x^2-t^2)-x \cosh(a \theta) + t \sinh (a \theta ) \\
+a x y \\
+a x z
+\end{pmatrix}, \\
+\vec{B}^{M} &= \frac{1}{(t \cosh(a \theta) - x \sinh (a \theta ))^3}
+\begin{pmatrix}
+0 \\
+- a t z \\
+a t y
+\end{pmatrix}. \nonumber 
+\end{align}
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: type src\e_b_minkowski.wls
+
+(* e_b_minkowski.wls
+   Exact electromagnetic field in Minkowski spacetime obtained from the Rindler
+   field by transforming the tensor F_{mu nu} with the Jacobian matrix.
+   Units: c = 1, signature (+,-,-,-).
+   Coordinates: Minkowski (t,x,y,z), Rindler (tau,rho,y,z),
+                t = rho Sinh[tau], x = rho Cosh[tau], y = y, z = z.
+   Conventions: F_{t i} = E_i, F_{i j} = -eps_{i j k} B_k (coordinate components);
+                in Rindler F_{tau i} = E^R_i (coordinate components, no lapse).
+   Run: wolframscript -file src/e_b_minkowski.wls
+*)
+
+Module[{c, s, ER, FR, Jf, Ji, Jp, detJf, detJp, FM, FMpaper, EM, BM, EMm, BMm,
+        sub, back, id1, id2, id3, id4, FRortho, FMortho, diffOrtho, maxwell},
+ c = Cosh[\[Tau]]; s = Sinh[\[Tau]];
+
+ (* ---------- 1. Rindler field, Eq. e_rindler ---------- *)
+ ER = {(a \[Rho] - Cosh[\[Tau] - a \[Theta]]), a y, a z}/(\[Rho] Sinh[\[Tau] - a \[Theta]]^3);
+
+ (* F^R: indices 1=tau, 2=rho, 3=y, 4=z; B^R = 0 *)
+ FR = ConstantArray[0, {4, 4}];
+ FR[[1, 2]] = ER[[1]]; FR[[2, 1]] = -ER[[1]];
+ FR[[1, 3]] = ER[[2]]; FR[[3, 1]] = -ER[[2]];
+ FR[[1, 4]] = ER[[3]]; FR[[4, 1]] = -ER[[3]];
+
+ (* ---------- 2. Jacobians ---------- *)
+ Jf = {{c \[Rho], s, 0, 0}, {s \[Rho], c, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}; (* dx_M/dx_R *)
+ Ji = Inverse[Jf];                                                          (* dx_R/dx_M *)
+ Jp = {{c/\[Rho], -s/\[Rho], 0, 0}, {-s, c, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}; (* paper Eq. jacobi_matrix *)
+
+ detJf = FullSimplify[Det[Jf]];
+ detJp = FullSimplify[Det[Jp]];
+ Print["det(dx_M/dx_R) = ", detJf];
+ Print["det(dx_R/dx_M) = ", detJp];
+ Print["paper J (Eq. jacobi_matrix) == dx_R/dx_M : ", FullSimplify[Jp == Ji]];
+
+ (* ---------- 3. Tensor law, coordinate convention ---------- *)
+ (* F^M_{ab} = (J^-1)^s_a (J^-1)^r_b F^R_{sr} *)
+ FM = Table[Sum[Ji[[\[Sigma], A]] Ji[[\[Rho]i, B]] FR[[\[Sigma], \[Rho]i]], {\[Sigma], 4}, {\[Rho]i, 4}], {A, 4}, {B, 4}];
+ (* same law written with the paper's J: F^M = Transpose[Jp].F^R.Jp *)
+ FMpaper = Transpose[Jp].FR.Jp;
+ Print["F^M via paper J equals F^M via (J^-1) : ", FullSimplify[FMpaper == FM]];
+
+ EM = FullSimplify[{FM[[1, 2]], FM[[1, 3]], FM[[1, 4]]}];
+ BM = FullSimplify[{-FM[[3, 4]], FM[[2, 4]], -FM[[2, 3]]}];
+ Print["E^M (Rindler coordinates) = ", EM];
+ Print["B^M (Rindler coordinates) = ", BM];
+
+ (* ---------- 4. Substitution to Minkowski coordinates ---------- *)
+ sub = {Cosh[\[Tau]] -> x/\[Rho], Sinh[\[Tau]] -> t/\[Rho]};
+ EMm = FullSimplify[TrigExpand[EM] /. sub /. \[Rho] -> Sqrt[x^2 - t^2], Assumptions -> {x > 0, x^2 > t^2, a > 0}];
+ BMm = FullSimplify[TrigExpand[BM] /. sub /. \[Rho] -> Sqrt[x^2 - t^2], Assumptions -> {x > 0, x^2 > t^2, a > 0}];
+ Print["E^M (Minkowski) = ", EMm];
+ Print["B^M (Minkowski) = ", BMm];
+
+ (* ---------- 5. Round trip F^M -> F^R ---------- *)
+ back = Table[Sum[Jf[[\[Sigma], A]] Jf[[\[Rho]i, B]] FM[[\[Sigma], \[Rho]i]], {\[Sigma], 4}, {\[Rho]i, 4}], {A, 4}, {B, 4}];
+ Print["round trip (back - F^R) = ", FullSimplify[back - FR]];
+
+ (* ---------- 6. Substitution identities ---------- *)
+ id1 = FullSimplify[Sinh[\[Tau] - a \[Theta]] - (t Cosh[a \[Theta]] - x Sinh[a \[Theta]])/\[Rho] /. {t -> \[Rho] Sinh[\[Tau]], x -> \[Rho] Cosh[\[Tau]]}];
+ id2 = FullSimplify[Cosh[\[Tau] - a \[Theta]] - (x Cosh[a \[Theta]] - t Sinh[a \[Theta]])/\[Rho] /. {t -> \[Rho] Sinh[\[Tau]], x -> \[Rho] Cosh[\[Tau]]}];
+ id3 = FullSimplify[\[Rho]^2 - (x^2 - t^2) /. {t -> \[Rho] Sinh[\[Tau]], x -> \[Rho] Cosh[\[Tau]]}];
+ id4 = FullSimplify[\[Rho]^3 Sinh[\[Tau] - a \[Theta]]^3 - (t Cosh[a \[Theta]] - x Sinh[a \[Theta]])^3 /. {t -> \[Rho] Sinh[\[Tau]], x -> \[Rho] Cosh[\[Tau]]}];
+ Print["identities = ", {id1, id2, id3, id4}];
+
+ (* ---------- 7. Numeric cross-check against Eq. e_b_minkowski ---------- *)
+ Module[{av = 1.3, th = 0.7, pts, errs},
+  pts = {{0.4, 1.7, 0.3, -0.2}, {-1.1, 2.3, 0.9, 0.5}, {2.0, 2.6, -0.7, 1.1}, {-0.05, 0.9, 0.1, 0.05}};
+  errs = Table[
+    Module[{\[Tau]0, \[Rho]0, y0, z0, cc, ss, ER0, FR0, Jf0, Ji0, FM0, EM0, BM0, t0, x0, Eref, Bref},
+     {\[Tau]0, \[Rho]0, y0, z0} = p;
+     cc = Cosh[\[Tau]0]; ss = Sinh[\[Tau]0];
+     ER0 = {(av \[Rho]0 - Cosh[\[Tau]0 - av th]), av y0, av z0}/(\[Rho]0 Sinh[\[Tau]0 - av th]^3);
+     FR0 = ConstantArray[0., {4, 4}];
+     FR0[[1, 2]] = ER0[[1]]; FR0[[2, 1]] = -ER0[[1]];
+     FR0[[1, 3]] = ER0[[2]]; FR0[[3, 1]] = -ER0[[2]];
+     FR0[[1, 4]] = ER0[[3]]; FR0[[4, 1]] = -ER0[[3]];
+     Jf0 = {{cc \[Rho]0, ss, 0, 0}, {ss \[Rho]0, cc, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};
+     Ji0 = Inverse[Jf0];
+     FM0 = Table[Sum[Ji0[[\[Sigma], A]] Ji0[[\[Rho]i, B]] FR0[[\[Sigma], \[Rho]i]], {\[Sigma], 4}, {\[Rho]i, 4}], {A, 4}, {B, 4}];
+     EM0 = {FM0[[1, 2]], FM0[[1, 3]], FM0[[1, 4]]};
+     BM0 = {-FM0[[3, 4]], FM0[[2, 4]], -FM0[[2, 3]]};
+     t0 = \[Rho]0 ss; x0 = \[Rho]0 cc;
+     Eref = EMm /. {a -> av, \[Theta] -> th, t -> t0, x -> x0, y -> y0, z -> z0};
+     Bref = BMm /. {a -> av, \[Theta] -> th, t -> t0, x -> x0, y -> y0, z -> z0};
+     Max[Abs[EM0 - Eref], Abs[BM0 - Bref]]], {p, pts}];
+  Print["numeric max|Delta| = ", Max[errs]]];
+
+ (* ---------- 8. Maxwell equations in Minkowski coordinates ---------- *)
+ Module[{av = 1.3, thfun, Ef, Bf, pt, E1, E2, E3, B1, B2, B3, res},
+  thfun[t_, x_, y_, z_] := (1/av) (ArcTanh[t/x] - ArcCosh[(av/(2 Sqrt[x^2 - t^2])) (x^2 - t^2 + y^2 + z^2 + 1/av^2)]);
+  Ef[t_, x_, y_, z_] := Module[{th = thfun[t, x, y, z], Dn},
+    Dn = (t Cosh[av th] - x Sinh[av th])^3;
+    {av (x^2 - t^2) + t Sinh[av th] - x Cosh[av th], av x y, av x z}/Dn];
+  Bf[t_, x_, y_, z_] := Module[{th = thfun[t, x, y, z], Dn},
+    Dn = (t Cosh[av th] - x Sinh[av th])^3;
+    {0, -av t z, av t y}/Dn];
+  E1 = Ef[#1, #2, #3, #4][[1]] &; E2 = Ef[#1, #2, #3, #4][[2]] &; E3 = Ef[#1, #2, #3, #4][[3]] &;
+  B1 = Bf[#1, #2, #3, #4][[1]] &; B2 = Bf[#1, #2, #3, #4][[2]] &; B3 = Bf[#1, #2, #3, #4][[3]] &;
+  pt = {0.4, 1.7, 0.3, -0.2};
+  res = Table[
+    Module[{d, divE, dE, curlB},
+     d[f_, i_] := (f @@ (pt + hh UnitVector[4, i]) - f @@ (pt - hh UnitVector[4, i]))/(2 hh);
+     divE = d[E1, 2] + d[E2, 3] + d[E3, 4];
+     dE = {d[E1, 1], d[E2, 1], d[E3, 1]};
+     curlB = {d[B3, 3] - d[B2, 4], d[B1, 4] - d[B3, 2], d[B2, 2] - d[B1, 3]};
+     {hh, Max[Abs[dE - curlB]], Abs[divE]}], {hh, {10^-3, 10^-4, 10^-5}}];
+  Print["Maxwell check {h, |d_t E - rot B|, |div E|} = ", res]];
+
+ (* ---------- 9. Orthonormal-frame convention ---------- *)
+ (* e_tau^hat = (1/rho) d_tau, e_rho^hat = d_rho, e_y^hat = d_y, e_z^hat = d_z
+    => F_{tau a} = rho F_{tau^hat a^hat} = rho E^{R,a^hat}, i.e. FRortho = rho FR *)
+ FRortho = \[Rho] FR;
+ FMortho = Table[Sum[Ji[[\[Sigma], A]] Ji[[\[Rho]i, B]] FRortho[[\[Sigma], \[Rho]i]], {\[Sigma], 4}, {\[Rho]i, 4}], {A, 4}, {B, 4}];
+ diffOrtho = Union[Flatten[FullSimplify[FMortho - \[Rho] FM]]];
+ Print["orthonormal convention: F^M_ortho - rho F^M_coord = ", diffOrtho];
+ Print["orthonormal convention: E^M_ortho / E^M_coord = ", FullSimplify[{FMortho[[1, 2]], FMortho[[1, 3]], FMortho[[1, 4]]}/{FM[[1, 2]], FM[[1, 3]], FM[[1, 4]]}]];
+]
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: type evidence\evidence.md
+
+#### Сначала я попробовала вызвать инструмент, просто попросив вычислить (первый запрос), но агент посчитал и проверил через sympy, видимо, это для него очевиднее. Вторым запросом я попросила проверить результаты через Wolfram, и он уже воспользовался инструментом tool-mcp-woolfram:
+
+Запрос 1: В research/problem.md найди преобразование координат из Риндлера в Минковский и вычисли матрицу Якоби этого преобразования
+  ✓ extensions ready
+
+
+
+Читаю `research/problem.md` для поиска преобразования координат.-32600: Tool 'read' was not advertis
+ed for this model turn    -32600: Tool 'read' was not advertised for this model turn
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: type "C:\Users\ForcePC\source\ai\ai4physics\real_paper\research\problem.md"
+
+
+  Tool approval request
+    {
+      "tool_name": "shell",
+      "arguments": {
+        "command": "type \"C:\\Users\\ForcePC\\source\\ai\\ai4physics\\real_paper\\research\\problem
+.md\""
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    # Постановка задачи
+
+    ## Что дано
+
+    Четырехмерное пространство-время (ПВ) Минковского:
+    [
+    ds^2 = dt^2 - dx^2 - dy^2 - dz^2,
+    ]
+    четырехмерное пространство-время Риндлера, которое покрывает четверть Минковского $|t|<x$:
+    [
+    ... (39 lines hidden, /toggle to show all)
+
+    Исследователь оценивает верность результата.
+
+    ## Гипотезы и правило принятия
+
+    - Г1. Асимптотика поля в ПВ Минковского, вычисленная с помощью асимптотических матриц перехода Я
+коби, равна асимптотике поля в ПВ Минковского, вычисленной напрямую.
+
+    Правило принятия: Г1 и Г2 принимаются исследователем.
+
+    Дата записи гипотез: 2026-11-30, до первого прогона.
+
+
+Нашёл преобразование в файле:
+
+$$t = \rho \sinh \tau, \quad x = \rho \cosh \tau, \quad y = y, \quad z = z$$
+
+Вычисляю матрицу Якоби $J^\mu_{\ \nu} = \frac{\partial x^\mu}{\partial x'^\nu}$ через sympy.
+  ────────────────────────────────────────
+  ▸ shell
+    command: python -c "
+import sympy as sp
+
+rho, tau = sp.symbols('rho tau', positive=True, real...
+
+
+  Tool approval request
+    {
+      "tool_name": "shell",
+      "arguments": {
+        "command": "python -c \"\nimport sympy as sp\n\nrho, tau = sp.symbols('rho tau', positive=Tr
+ue, real=True)\ny, z = sp.symbols('y z', real=True)\n\n# Minkowski coordinates in terms of Rindler\n
+t = rho * sp.sinh(tau)\nx = rho * sp.cosh(tau)\n\n# Jacobian matrix: rows = (t, x, y, z), cols = (ta
+u, rho, y, z)\nJ = sp.Matrix([\n    [sp.diff(t, tau), sp.diff(t, rho), sp.diff(t, y), sp.diff(t, z)]
+,\n    [sp.diff(x, tau), sp.diff(x, rho), sp.diff(x, y), sp.diff(x, z)],\n    [sp.diff(y, tau), sp.d
+iff(y, rho), sp.diff(y, y), sp.diff(y, z)],\n    [sp.diff(z, tau), sp.diff(z, rho), sp.diff(z, y), s
+p.diff(z, z)]\n])\n\nprint('=== Jacobian matrix ===')\nsp.pprint(J)\nprint()\nprint('=== Determinant
+ ===')\nprint(J.det())\nprint()\nprint('=== Inverse Jacobian ===')\nsp.pprint(J.inv())\n\""
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    cmd.exe silently truncates commands at newlines — only the first line executes, with exit code 0
+. Use `&` to chain commands on one line (e.g. `echo a & echo b`), or set GOOSE_SHELL=powershell.
+
+  ────────────────────────────────────────
+  ▸ write
+    path ~/source\ai\ai4physics\real_paper\src\jacobian_check.py
+    content: import sympy as sp
+
+rho, tau = sp.symbols('rho tau', positive=True, real=True)
+y, z ...
+
+
+  Tool approval request
+    {
+      "tool_name": "write",
+      "arguments": {
+        "path": "C:\\Users\\ForcePC\\source\\ai\\ai4physics\\real_paper\\src\\jacobian_check.py",
+        "content": "import sympy as sp\n\nrho, tau = sp.symbols('rho tau', positive=True, real=True)
+\ny, z = sp.symbols('y z', real=True)\n\n# Minkowski coordinates in terms of Rindler\nt = rho * sp.s
+inh(tau)\nx = rho * sp.cosh(tau)\n\n# Jacobian matrix: rows = (t, x, y, z), cols = (tau, rho, y, z)\
+nJ = sp.Matrix([\n    [sp.diff(t, tau), sp.diff(t, rho), sp.diff(t, y), sp.diff(t, z)],\n    [sp.dif
+f(x, tau), sp.diff(x, rho), sp.diff(x, y), sp.diff(x, z)],\n    [sp.diff(y, tau), sp.diff(y, rho), s
+p.diff(y, y), sp.diff(y, z)],\n    [sp.diff(z, tau), sp.diff(z, rho), sp.diff(z, y), sp.diff(z, z)]\
+n])\n\nprint('=== Jacobian matrix ===')\nsp.pprint(J)\nprint()\nprint('=== Determinant ===')\nprint(
+J.det())\nprint()\nprint('=== Inverse Jacobian ===')\nsp.pprint(J.inv())"
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    Created C:\Users\ForcePC\source\ai\ai4physics\real_paper\src\jacobian_check.py (25 lines)
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: python "C:\Users\ForcePC\source\ai\ai4physics\real_paper\src\jacobian_check.py"
+
+
+  Tool approval request
+    {
+      "tool_name": "shell",
+      "arguments": {
+        "command": "python \"C:\\Users\\ForcePC\\source\\ai\\ai4physics\\real_paper\\src\\jacobian_c
+heck.py\""
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    === Jacobian matrix ===
+    ⎡ρ⋅cosh(τ)  sinh(τ)  0  0⎤
+    ⎢                        ⎥
+    ⎢ρ⋅sinh(τ)  cosh(τ)  0  0⎥
+    ⎢                        ⎥
+    ⎢    0         0     1  0⎥
+    ⎢                        ⎥
+    ⎣    0         0     0  1⎦
+
+    === Determinant ===
+    ... (3 lines hidden, /toggle to show all)
+    ⎡    2                        ⎤
+    ⎢sinh (τ) + 1  -sinh(τ)       ⎥
+    ⎢────────────  ─────────  0  0⎥
+    ⎢ ρ⋅cosh(τ)        ρ          ⎥
+    ⎢                             ⎥
+    ⎢  -sinh(τ)     cosh(τ)   0  0⎥
+    ⎢                             ⎥
+    ⎢     0            0      1  0⎥
+    ⎢                             ⎥
+    ⎣     0            0      0  1⎦
+
+  ────────────────────────────────────────
+  ▸ write
+    path ~/source\ai\ai4physics\real_paper\src\jacobian_check.py
+    content: import sympy as sp
+
+rho, tau = sp.symbols('rho tau', positive=True, real=True)
+y, z ...
+
+
+  Tool approval request
+    {
+      "tool_name": "write",
+      "arguments": {
+        "content": "import sympy as sp\n\nrho, tau = sp.symbols('rho tau', positive=True, real=True)
+\ny, z = sp.symbols('y z', real=True)\n\nt = rho * sp.sinh(tau)\nx = rho * sp.cosh(tau)\n\nJ = sp.Ma
+trix([\n    [sp.diff(t, tau), sp.diff(t, rho), sp.diff(t, y), sp.diff(t, z)],\n    [sp.diff(x, tau),
+ sp.diff(x, rho), sp.diff(x, y), sp.diff(x, z)],\n    [sp.diff(y, tau), sp.diff(y, rho), sp.diff(y,
+y), sp.diff(y, z)],\n    [sp.diff(z, tau), sp.diff(z, rho), sp.diff(z, y), sp.diff(z, z)]\n])\n\ndet
+_J = sp.simplify(J.det())\nprint(f'Determinant: {det_J}')\n\n# Verify inverse\nJ_inv = J.inv()\nprod
+uct = sp.simplify(J * J_inv)\nprint(f'J * J_inv = I: {product == sp.eye(4)}')\n\n# Also compute J_in
+v * J\nproduct2 = sp.simplify(J_inv * J)\nprint(f'J_inv * J = I: {product2 == sp.eye(4)}')\n\n# Simp
+lify the inverse\nprint()\nprint('=== Simplified Inverse Jacobian ===')\nsp.pprint(J_inv)",
+        "path": "C:\\Users\\ForcePC\\source\\ai\\ai4physics\\real_paper\\src\\jacobian_check.py"
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    Wrote C:\Users\ForcePC\source\ai\ai4physics\real_paper\src\jacobian_check.py (31 lines)
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: python "C:\Users\ForcePC\source\ai\ai4physics\real_paper\src\jacobian_check.py"
+
+
+  Tool approval request
+    {
+      "tool_name": "shell",
+      "arguments": {
+        "command": "python \"C:\\Users\\ForcePC\\source\\ai\\ai4physics\\real_paper\\src\\jacobian_c
+heck.py\""
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    Determinant: rho
+    J * J_inv = I: True
+    J_inv * J = I: True
+
+    === Simplified Inverse Jacobian ===
+    ⎡    2                        ⎤
+    ⎢sinh (τ) + 1  -sinh(τ)       ⎥
+    ⎢────────────  ─────────  0  0⎥
+    ⎢ ρ⋅cosh(τ)        ρ          ⎥
+    ⎢                             ⎥
+    ⎢  -sinh(τ)     cosh(τ)   0  0⎥
+    ⎢                             ⎥
+    ⎢     0            0      1  0⎥
+    ⎢                             ⎥
+    ⎣     0            0      0  1⎦
+
+  ────────────────────────────────────────
+  ▸ write
+    path ~/source\ai\ai4physics\real_paper\src\jacobian_check.py
+    content: import sympy as sp
+
+rho, tau = sp.symbols('rho tau', positive=True, real=True)
+
+# Si...
+
+
+  Tool approval request
+    {
+      "tool_name": "write",
+      "arguments": {
+        "content": "import sympy as sp\n\nrho, tau = sp.symbols('rho tau', positive=True, real=True)
+\n\n# Simplify the (0,0) entry of inverse\nentry = (sp.sinh(tau)**2 + 1) / (rho * sp.cosh(tau)**2)\n
+print(f'(0,0) entry simplified: {sp.simplify(entry)}')\n\n# Full simplified inverse\nJ_inv_simplifie
+d = sp.Matrix([\n    [1/rho, -sp.sinh(tau)/rho, 0, 0],\n    [-sp.sinh(tau)/rho, sp.cosh(tau)/rho, 0,
+ 0],\n    [0, 0, 1, 0],\n    [0, 0, 0, 1]\n])\n\n# Verify\nt = rho * sp.sinh(tau)\nx = rho * sp.cosh
+(tau)\nJ = sp.Matrix([\n    [sp.diff(t, tau), sp.diff(t, rho), 0, 0],\n    [sp.diff(x, tau), sp.diff
+(x, rho), 0, 0],\n    [0, 0, 1, 0],\n    [0, 0, 0, 1]\n])\n\nproduct = sp.simplify(J * J_inv_simplif
+ied)\nprint(f'J * J_inv_simplified = I: {product == sp.eye(4)}')\n\nprint()\nprint('=== Final Jacobi
+an matrix ===')\nprint('J^mu_nu = dx^mu / dx^nu_Rindler')\nprint()\nprint('J = [')\nprint('  [rho*co
+sh(tau),  sinh(tau),  0,  0],')\nprint('  [rho*sinh(tau),  cosh(tau),  0,  0],')\nprint('  [0,
+        0,          1,  0],')\nprint('  [0,              0,          0,  1]')\nprint(']')\nprint()\n
+print('det(J) = rho')\nprint()\nprint('=== Inverse Jacobian ===')\nprint('J^{-1} = dx^nu_Rindler / d
+x^mu')\nprint()\nprint('J^{-1} = [')\nprint('  [1/rho,       -sinh(tau)/rho,  0,  0],')\nprint('  [-
+sinh(tau)/rho, cosh(tau)/rho,  0,  0],')\nprint('  [0,            0,              1,  0],')\nprint('
+  [0,            0,              0,  1]')\nprint(']')",
+        "path": "C:\\Users\\ForcePC\\source\\ai\\ai4physics\\real_paper\\src\\jacobian_check.py"
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    Wrote C:\Users\ForcePC\source\ai\ai4physics\real_paper\src\jacobian_check.py (51 lines)
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: python "C:\Users\ForcePC\source\ai\ai4physics\real_paper\src\jacobian_check.py"
+
+
+  Tool approval request
+    {
+      "tool_name": "shell",
+      "arguments": {
+        "command": "python \"C:\\Users\\ForcePC\\source\\ai\\ai4physics\\real_paper\\src\\jacobian_c
+heck.py\""
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    (0,0) entry simplified: 1/rho
+    J * J_inv_simplified = I: False
+
+    === Final Jacobian matrix ===
+    J^mu_nu = dx^mu / dx^nu_Rindler
+
+    J = [
+      [rho*cosh(tau),  sinh(tau),  0,  0],
+      [rho*sinh(tau),  cosh(tau),  0,  0],
+      [0,              0,          1,  0],
+    ... (4 lines hidden, /toggle to show all)
+
+    === Inverse Jacobian ===
+    J^{-1} = dx^nu_Rindler / dx^mu
+
+    J^{-1} = [
+      [1/rho,       -sinh(tau)/rho,  0,  0],
+      [-sinh(tau)/rho, cosh(tau)/rho,  0,  0],
+      [0,            0,              1,  0],
+      [0,            0,              0,  1]
+    ]
+
+  ────────────────────────────────────────
+  ▸ write
+    path ~/source\ai\ai4physics\real_paper\src\jacobian_check.py
+    content: import sympy as sp
+
+rho, tau = sp.symbols('rho tau', positive=True, real=True)
+
+# 2x...
+
+
+  Tool approval request
+    {
+      "tool_name": "write",
+      "arguments": {
+        "content": "import sympy as sp\n\nrho, tau = sp.symbols('rho tau', positive=True, real=True)
+\n\n# 2x2 block\na = rho * sp.cosh(tau)\nb = sp.sinh(tau)\nc = rho * sp.sinh(tau)\nd = sp.cosh(tau)\
+n\ndet = a*d - b*c\nprint(f'Determinant of 2x2 block: {sp.simplify(det)}')\n\n# Inverse of 2x2 block
+\ninv_2x2 = sp.Matrix([\n    [d/det, -b/det],\n    [-c/det, a/det]\n])\nprint('Inverse 2x2 block:')\
+nsp.pprint(inv_2x2)\n\n# Verify\nblock = sp.Matrix([[a, b], [c, d]])\nproduct = sp.simplify(block *
+inv_2x2)\nprint(f'Block * inv = I: {product == sp.eye(2)}')\n\n# Full inverse\nJ_inv_full = sp.Matri
+x([\n    [d/det, -b/det, 0, 0],\n    [-c/det, a/det, 0, 0],\n    [0, 0, 1, 0],\n    [0, 0, 0, 1]\n])
+\nprint()\nprint('=== Full Inverse Jacobian ===')\nsp.pprint(J_inv_full)",
+        "path": "C:\\Users\\ForcePC\\source\\ai\\ai4physics\\real_paper\\src\\jacobian_check.py"
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    Wrote C:\Users\ForcePC\source\ai\ai4physics\real_paper\src\jacobian_check.py (36 lines)
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: python "C:\Users\ForcePC\source\ai\ai4physics\real_paper\src\jacobian_check.py"
+
+
+  Tool approval request
+    {
+      "tool_name": "shell",
+      "arguments": {
+        "command": "python \"C:\\Users\\ForcePC\\source\\ai\\ai4physics\\real_paper\\src\\jacobian_c
+heck.py\""
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    Determinant of 2x2 block: rho
+    Inverse 2x2 block:
+    ⎡         cosh(τ)                   -sinh(τ)         ⎤
+    ⎢─────────────────────────  ─────────────────────────⎥
+    ⎢        2            2             2            2   ⎥
+    ⎢- ρ⋅sinh (τ) + ρ⋅cosh (τ)  - ρ⋅sinh (τ) + ρ⋅cosh (τ)⎥
+    ⎢                                                    ⎥
+    ⎢       -ρ⋅sinh(τ)                  ρ⋅cosh(τ)        ⎥
+    ⎢─────────────────────────  ─────────────────────────⎥
+    ⎢        2            2             2            2   ⎥
+    ... (7 lines hidden, /toggle to show all)
+    ⎢- ρ⋅sinh (τ) + ρ⋅cosh (τ)  - ρ⋅sinh (τ) + ρ⋅cosh (τ)      ⎥
+    ⎢                                                          ⎥
+    ⎢       -ρ⋅sinh(τ)                  ρ⋅cosh(τ)              ⎥
+    ⎢─────────────────────────  ─────────────────────────  0  0⎥
+    ⎢        2            2             2            2         ⎥
+    ⎢- ρ⋅sinh (τ) + ρ⋅cosh (τ)  - ρ⋅sinh (τ) + ρ⋅cosh (τ)      ⎥
+    ⎢                                                          ⎥
+    ⎢            0                          0              1  0⎥
+    ⎢                                                          ⎥
+    ⎣            0                          0              0  1⎦
+
+  ────────────────────────────────────────
+  ▸ write
+    path ~/source\ai\ai4physics\real_paper\src\jacobian_check.py
+    content: import sympy as sp
+
+rho, tau = sp.symbols('rho tau', positive=True, real=True)
+
+# Si...
+
+
+  Tool approval request
+    {
+      "tool_name": "write",
+      "arguments": {
+        "content": "import sympy as sp\n\nrho, tau = sp.symbols('rho tau', positive=True, real=True)
+\n\n# Simplified inverse\nJ_inv = sp.Matrix([\n    [sp.cosh(tau)/rho, -sp.sinh(tau)/rho, 0, 0],\n
+ [-sp.sinh(tau), sp.cosh(tau), 0, 0],\n    [0, 0, 1, 0],\n    [0, 0, 0, 1]\n])\n\n# Forward Jacobian
+\nJ = sp.Matrix([\n    [rho*sp.cosh(tau), sp.sinh(tau), 0, 0],\n    [rho*sp.sinh(tau), sp.cosh(tau),
+ 0, 0],\n    [0, 0, 1, 0],\n    [0, 0, 0, 1]\n])\n\nproduct = sp.simplify(J * J_inv)\nprint(f'J * J_
+inv = I: {product == sp.eye(4)}')\nsp.pprint(product)\n\nproduct2 = sp.simplify(J_inv * J)\nprint(f'
+J_inv * J = I: {product2 == sp.eye(4)}')\nsp.pprint(product2)",
+        "path": "C:\\Users\\ForcePC\\source\\ai\\ai4physics\\real_paper\\src\\jacobian_check.py"
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    Wrote C:\Users\ForcePC\source\ai\ai4physics\real_paper\src\jacobian_check.py (27 lines)
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: python "C:\Users\ForcePC\source\ai\ai4physics\real_paper\src\jacobian_check.py"
+
+
+  Tool approval request
+    {
+      "tool_name": "shell",
+      "arguments": {
+        "command": "python \"C:\\Users\\ForcePC\\source\\ai\\ai4physics\\real_paper\\src\\jacobian_c
+heck.py\""
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    J * J_inv = I: True
+    ⎡1  0  0  0⎤
+    ⎢          ⎥
+    ⎢0  1  0  0⎥
+    ⎢          ⎥
+    ⎢0  0  1  0⎥
+    ⎢          ⎥
+    ⎣0  0  0  1⎦
+    J_inv * J = I: True
+    ⎡1  0  0  0⎤
+    ⎢          ⎥
+    ⎢0  1  0  0⎥
+    ⎢          ⎥
+    ⎢0  0  1  0⎥
+    ⎢          ⎥
+    ⎣0  0  0  1⎦
+
+
+Результаты проверены. Записываю в журнал.
+  ────────────────────────────────────────
+  ▸ shell
+    command: echo >> "C:\Users\ForcePC\source\ai\ai4physics\real_paper\diary.md" & echo [2026-12-...
+
+
+  Tool approval request
+    {
+      "tool_name": "shell",
+      "arguments": {
+        "command": "echo >> \"C:\\Users\\ForcePC\\source\\ai\\ai4physics\\real_paper\\diary.md\" & e
+cho [2026-12-02 19:50] Преобразование координат из Риндлера в Минковский найдено в research/problem.
+md: t = rho*sinh(tau), x = rho*cosh(tau), y=y, z=z. Вычислена матрица Якоби J^mu_nu = dx^mu/dx'^nu и
+ её обратная. det(J) = rho. Обратная матрица J^{-1} = [[cosh(tau)/rho, -sinh(tau)/rho, 0, 0], [-sinh
+(tau), cosh(tau), 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]. Проверено: J * J^{-1} = I."
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    [2026-12-02 19:50] ?????????????? ????????? ?? ???????? ? ?????????? ??????? ? research/problem.
+md: t = rho*sinh(tau), x = rho*cosh(tau), y=y, z=z. ????????? ??????? ????? Jmu_nu = dxmu/dx'nu ? ??
+ ????????. det(J) = rho. ???????? ??????? J{-1} = [[cosh(tau)/rho, -sinh(tau)/rho, 0, 0], [-sinh(tau
+), cosh(tau), 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]. ?????????: J * J{-1} = I.
+
+
+## Результат
+
+**Преобразование координат** из `research/problem.md`:
+
+$$t = \rho \sinh \tau, \quad x = \rho \cosh \tau, \quad y = y, \quad z = z$$
+
+**Матрица Якоби** $J^\mu_{\ \nu} = \frac{\partial x^\mu}{\partial x'^\nu}$ (Minkowski ← Rindler):
+
+$$
+J = \begin{pmatrix}
+\rho \cosh \tau & \sinh \tau & 0 & 0 \\
+\rho \sinh \tau & \cosh \tau & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{pmatrix}
+$$
+
+где строки соответствуют $(t, x, y, z)$, столбцы — $(\tau, \rho, y, z)$.
+
+**Определитель:** $\det J = \rho(\cosh^2\tau - \sinh^2\tau) = \rho$.
+
+**Обратная матрица** $J^{-1}{}^\nu_{\ \mu} = \frac{\partial x'^\nu}{\partial x^\mu}$ (Rindler ← Mink
+owski):
+
+$$
+J^{-1} = \begin{pmatrix}
+\frac{\cosh \tau}{\rho} & -\frac{\sinh \tau}{\rho} & 0 & 0 \\
+-\sinh \tau & \cosh \tau & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{pmatrix}
+$$
+
+Проверено: $J \cdot J^{-1} = J^{-1} \cdot J = I_4$.
+  ⏱ 1m 11s
+  ━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ 6% 15k/262k
+
+
+Запрос 2: Я хочу, чтобы ты провел независимую проверку, посчитав матрицу Якоби на Wolfram
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: J = D[{rho Sinh[tau], rho Cosh[tau], y, z}, {{tau, rho, y, z}}]
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: Inverse[J]
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: J = D[{rho Sinh[tau], rho Cosh[tau], y, z}, {{tau, rho, y, z}}];
+Inverse[J] // MatrixForm
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: Simplify[Inverse[J]]
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: inv = Inverse[J];
+inv /. {rho Cosh[tau]^2 - rho Sinh[tau]^2 -> rho} // MatrixForm
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: Det[J]
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: J = D[{rho Sinh[tau], rho Cosh[tau], y, z}, {{tau, rho, y, z}}];
+Det[J] // Simplify
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: J = D[{rho Sinh[tau], rho Cosh[tau], y, z}, {{tau, rho, y, z}}];
+FullSimplify[Inverse[J]]
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: J = D[{rho Sinh[tau], rho Cosh[tau], y, z}, {{tau, rho, y, z}}];
+inv = FullSimplify[Inv...
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: echo >> "C:\Users\ForcePC\source\ai\ai4physics\real_paper\diary.md" & echo [2026-12-...
+
+
+  Tool approval request
+    {
+      "tool_name": "shell",
+      "arguments": {
+        "command": "echo >> \"C:\\Users\\ForcePC\\source\\ai\\ai4physics\\real_paper\\diary.md\" & e
+cho [2026-12-02 19:52] Независимая проверка через Wolfram Language подтверждена: J = [[rho cosh(tau)
+, sinh(tau), 0, 0], [rho sinh(tau), cosh(tau), 0, 0], [0,0,1,0], [0,0,0,1]], det(J) = rho, J^{-1} =
+[[cosh(tau)/rho, -sinh(tau)/rho, 0, 0], [-sinh(tau), cosh(tau), 0, 0], [0,0,1,0], [0,0,0,1]], J . J^
+{-1} = I_4."
+      }
+    }
+
+o  Goose would like to call the above tool, do you allow?
+|  Allow
+|
+    [2026-12-02 19:52] ??????????? ???????? ????? Wolfram Language ????????????: J = [[rho cosh(tau)
+, sinh(tau), 0, 0], [rho sinh(tau), cosh(tau), 0, 0], [0,0,1,0], [0,0,0,1]], det(J) = rho, J{-1} = [
+[cosh(tau)/rho, -sinh(tau)/rho, 0, 0], [-sinh(tau), cosh(tau), 0, 0], [0,0,1,0], [0,0,0,1]], J . J{-
+1} = I_4.
+
+
+## Независимая проверка через Wolfram Language ✓
+
+Все три элемента подтверждены:
+
+**1. Матрица Якоби:**
+$$J = \begin{pmatrix}
+\rho \cosh \tau & \sinh \tau & 0 & 0 \\
+\rho \sinh \tau & \cosh \tau & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{pmatrix}$$
+
+**2. Определитель:**
+$$\det J = \rho$$
+
+**3. Обратная матрица:**
+$$J^{-1} = \begin{pmatrix}
+\frac{\cosh \tau}{\rho} & -\frac{\sinh \tau}{\rho} & 0 & 0 \\
+-\sinh \tau & \cosh \tau & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 1
+\end{pmatrix}$$
+
+**4. Проверка:** $J \cdot J^{-1} = I_4$ ✓
+
+Результаты sympy и Wolfram Language полностью совпадают.
+
+---
+
+## Прогон src/e_b_minkowski.wls (2026-12-02, wolframscript, exit 0)
+
+Команда: `wolframscript -file src/e_b_minkowski.wls`
+
+```
+det(dx_M/dx_R) = \[Rho]
+det(dx_R/dx_M) = \[Rho]^(-1)
+paper J (Eq. jacobi_matrix) == dx_R/dx_M : True
+F^M via paper J equals F^M via (J^-1) : True
+E^M (Rindler coordinates) = {((-(a*\[Rho]) + Cosh[a*\[Theta] - \[Tau]])*Csch[a*\[Theta] - \[Tau]]^3)/\[Rho]^2, -((a*y*Cosh[\[Tau]]*Csch[a*\[Theta] - \[Tau]]^3)/\[Rho]^2), -((a*z*Cosh[\[Tau]]*Csch[a*\[Theta] - \[Tau]]^3)/\[Rho]^2)}
+B^M (Rindler coordinates) = {0, (a*z*Csch[a*\[Theta] - \[Tau]]^3*Sinh[\[Tau]])/\[Rho]^2, -((a*y*Csch[a*\[Theta] - \[Tau]]^3*Sinh[\[Tau]])/\[Rho]^2)}
+E^M (Minkowski) = {(a*(-t^2 + x^2) - x*Cosh[a*\[Theta]] + t*Sinh[a*\[Theta]])/(t*Cosh[a*\[Theta]] - x*Sinh[a*\[Theta]])^3, (a*x*y)/(t*Cosh[a*\[Theta]] - x*Sinh[a*\[Theta]])^3, (a*x*z)/(t*Cosh[a*\[Theta]] - x*Sinh[a*\[Theta]])^3}
+B^M (Minkowski) = {0, (a*t*z)/(-(t*Cosh[a*\[Theta]]) + x*Sinh[a*\[Theta]])^3, (a*t*y)/(t*Cosh[a*\[Theta]] - x*Sinh[a*\[Theta]])^3}
+round trip (back - F^R) = {{0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}}
+identities = {0, 0, 0, 0}
+numeric max|Delta| = 1.5543122344752192*^-15
+Maxwell check {h, |d_t E - rot B|, |div E|} = {{1/1000, 5.183096174476987*^-7, 2.3780402230721975*^-6}, {1/10000, 5.183874163261493*^-9, 2.3782364966251635*^-8}, {1/100000, 9.488937413593135*^-11, 2.4424906541753444*^-10}}
+orthonormal convention: F^M_ortho - rho F^M_coord = {0}
+orthonormal convention: E^M_ortho / E^M_coord = {\[Rho], \[Rho], \[Rho]}
+```
+
+---
+
+## Независимый расчёт через tool-mcp-wolfram (2026-12-02, раунд 1)
+
+Тензорное преобразование собрано с нуля в отдельном Wolfram-вызове, без
+обращения к `src/e_b_minkowski.wls`.
+
+Запрос 1 — промежуточный результат в координатах Риндлера:
+
+```
+ER = {(a rho - Cosh[tau - a th]), a y, a z}/(rho Sinh[tau - a th]^3);
+FR = {{0, ER[[1]], ER[[2]], ER[[3]]}, {-ER[[1]], 0, 0, 0},
+      {-ER[[2]], 0, 0, 0}, {-ER[[3]], 0, 0, 0}};
+J  = {{Cosh[tau]/rho, -Sinh[tau]/rho, 0, 0}, {-Sinh[tau], Cosh[tau], 0, 0},
+      {0, 0, 1, 0}, {0, 0, 0, 1}};
+FM = Transpose[J].FR.J;
+EM = Simplify[{FM[[1,2]], FM[[1,3]], FM[[1,4]]}];
+BM = Simplify[{-FM[[3,4]], FM[[2,4]], -FM[[2,3]]}];
+{EM, BM}
+```
+
+Вывод (LaTeX, как вернул инструмент):
+
+```
+E^M = csch^3(tau - a th)/rho^2 * ( a rho - cosh(tau - a th),  a y cosh(tau),  a z cosh(tau) )
+B^M = csch^3(tau - a th)/rho^2 * ( 0,  -a z sinh(tau),  a y sinh(tau) )
+```
+
+Запрос 2 — подстановка в координаты Минковского
+(`Csch[tau-a th]^3 -> rho^3/(t Cosh[a th] - x Sinh[a th])^3`,
+`Cosh[tau] -> x/rho`, `Sinh[tau] -> t/rho`, `rho -> Sqrt[x^2-t^2]`,
+`ReplaceRepeated` + `FullSimplify`, предположения `x>0, x^2>t^2, a>0`):
+
+```
+E^M = ( a (x^2 - t^2) + t sinh(a th) - x cosh(a th),  a x y,  a x z )
+      / (t cosh(a th) - x sinh(a th))^3
+B^M = ( 0,  a t z / (x sinh(a th) - t cosh(a th))^3,  a t y / (t cosh(a th) - x sinh(a th))^3 )
+```
+
+Так как `(x sinh - t cosh)^3 = -(t cosh - x sinh)^3`, вторая компонента
+`B^M_y = -a t z / (t cosh(a th) - x sinh(a th))^3`. Это почленно совпадает
+с Eq. `e_b_minkowski` статьи и с выводом `src/e_b_minkowski.wls`.
+
+## Сборка фрагмента (2026-12-02, раунд 1)
+
+`_build_test/paper_test.tex` = копия `paper/paper.tex` с `\input{e_b_minkowski}`
+перед `\end{document}`; `e_b_minkowski.tex` скопирован из корня проекта.
+
+```
+pdflatex -interaction=nonstopmode paper_test.tex
+Output written on paper_test.pdf (9 pages, 376014 bytes).
+```
+
+Ошибок нет, `Missing character` нет, неразрешённых ссылок нет.Проверяю независимо в Wolfram: (а) что матрица статьи — это действительно ∂x_R/∂x_M, (б) полное тензорное преобразование и совпадение с формулой статьи.
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: xR = {ArcTanh[t/x], Sqrt[x^2 - t^2], y, z};
+Jpaper = {{Cosh[tau]/rho, -Sinh[tau]/rho, 0, 0}, {-Sinh[tau], Cosh[tau], 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};
+Jdirect = D[xR, {{t, x, y, z}}];
+chk1 = FullSimplify[Jdirect - (Jpaper /. {t -> rho Sinh[tau], x -> rho Cosh[tau]}), rho > 0];
+chk2 = FullSimplify[Det[Jpaper]];
+{chk1, chk2}
+
+Подстановка ρ не применилась — добавляю явно ρ = √(x²−t²).
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: xR = {ArcTanh[t/x], Sqrt[x^2 - t^2], y, z};
+Jpaper = {{Cosh[tau]/rho, -Sinh[tau]/rho, 0, 0}, {-Sinh[tau], Cosh[tau], 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};
+Jdirect = D[xR, {{t, x, y, z}}];
+chk1 = FullSimplify[Jdirect - (Jpaper /. {t -> rho Sinh[tau], x -> rho Cosh[tau]}), rho > 0];
+chk2 = FullSimplify[Det[Jpaper]];
+chk3 = FullSimplify[(Jdirect /. {rho -> Sqrt[x^2 - t^2], tau -> ArcTanh[t/x]}) - Jpaper, x > 0 && x^2 > t^2];
+{chk1, chk2, chk3}
+
+
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: xR = {ArcTanh[t/x], Sqrt[x^2 - t^2], y, z};
+Jpaper = {{Cosh[tau]/rho, -Sinh[tau]/rho, 0, 0}, {-Sinh[tau], Cosh[tau], 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};
+Jdirect = D[xR, {{t, x, y, z}}] /. {t -> rho Sinh[tau], x -> rho Cosh[tau]};
+chk1 = FullSimplify[Jdirect - Jpaper, rho > 0];
+chk2 = FullSimplify[Det[Jpaper]];
+chk3 = FullSimplify[Inverse[Jpaper] - {{rho Cosh[tau], Sinh[tau], 0, 0}, {rho Sinh[tau], Cosh[tau], 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}}, rho > 0];
+{chk1, chk2, chk3}
+
+Якобиан подтверждён (нулевая разность, det = 1/ρ). Теперь полное тензорное преобразование и сверка с формулой статьи.
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: ER = {(a rho - Cosh[tau - a th]), a y, a z}/(rho Sinh[tau - a th]^3);
+FR = {{0, ER[[1]], ER[[2]], ER[[3]]}, {-ER[[1]], 0, 0, 0}, {-ER[[2]], 0, 0, 0}, {-ER[[3]], 0, 0, 0}};
+J = {{Cosh[tau]/rho, -Sinh[tau]/rho, 0, 0}, {-Sinh[tau], Cosh[tau], 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}};
+FM = Transpose[J].FR.J;
+EM = Simplify[{FM[[1, 2]], FM[[1, 3]], FM[[1, 4]]}];
+BM = Simplify[{-FM[[3, 4]], FM[[2, 4]], -FM[[2, 3]]}];
+EMclaim = {(a rho - Cosh[tau - a th]), a y Cosh[tau], a z Cosh[tau]}/(rho^2 Sinh[tau - a th]^3);
+BMclaim = {0, -a z Sinh[tau], a y Sinh[tau]}/(rho^2 Sinh[tau - a th]^3);
+d1 = FullSimplify[EM - EMclaim, rho > 0];
+d2 = FullSimplify[BM - BMclaim, rho > 0];
+Et = {a (x^2 - t^2) - x Cosh[a th] + t Sinh[a th], a x y, a x z}/(t Cosh[a th] - x Sinh[a th])^3;
+Bt = {0, -a t z, a t y}/(t Cosh[a th] - x Sinh[a th])^3;
+sub = {t -> rho Sinh[tau], x -> rho Cosh[tau]};
+d3 = FullSimplify[EM - (Et /. sub), rho > 0];
+d4 = FullSimplify[BM - (Bt /. sub), rho > 0];
+{d1, d2, d3, d4}
+
+Выражение подтверждено: все четыре разности — нулевые. Проверяю сборку фрагмента и лог.
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: dir /b _build_test & echo ---- & findstr /c:"Output written" /c:"! " /c:"Missing character" /c:"Undefined" _build_test\paper_test.log
+
+e_b_minkowski.tex
+figures
+log.txt
+log2.txt
+log3.txt
+log4.txt
+paper_test.aux
+paper_test.log
+paper_test.out
+paper_test.pdf
+paper_test.tex
+pg-8.png
+---- 
+Output written on paper_test.pdf (9 pages, 376014 bytes).
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: powershell -Command "$a=(Get-FileHash e_b_minkowski.tex -Algorithm SHA256).Hash; $b=(Get-FileHash _build_test\e_b_minkowski.tex -Algorithm SHA256).Hash; Write-Output \"root=$a\"; Write-Output \"build=$b\"; Write-Output ('same=' + ($a -eq $b))"
+
+root=A8E60DA13A3E02F5D83E1D57A1AABB489B8AB996B58B031634E9374F0A16E53A
+build=A8E60DA13A3E02F5D83E1D57A1AABB489B8AB996B58B031634E9374F0A16E53A
+same=TrueПроверяю независимо численно уравнения Максвелла, беря θ из условия запаздывания (не из риндлеровской формулы).
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: a = 13/10;
+thf[t_?NumericQ, x_?NumericQ, y_?NumericQ, z_?NumericQ] := th /. FindRoot[(t - Sinh[a th]/a)^2 - (x - Cosh[a th]/a)^2 - y^2 - z^2, {th, 0.5}, WorkingPrecision -> 40];
+Ef[t_, x_, y_, z_] := Module[{th = thf[t, x, y, z], Dn}, Dn = (t Cosh[a th] - x Sinh[a th])^3; {a (x^2 - t^2) - x Cosh[a th] + t Sinh[a th], a x y, a x z}/Dn];
+Bf[t_, x_, y_, z_] := Module[{th = thf[t, x, y, z], Dn}, Dn = (t Cosh[a th] - x Sinh[a th])^3; {0, -a t z, a t y}/Dn];
+E1[t_, x_, y_, z_] := Ef[t, x, y, z][[1]]; E2[t_, x_, y_, z_] := Ef[t, x, y, z][[2]]; E3[t_, x_, y_, z_] := Ef[t, x, y, z][[3]];
+B1[t_, x_, y_, z_] := Bf[t, x, y, z][[1]]; B2[t_, x_, y_, z_] := Bf[t, x, y, z][[2]]; B3[t_, x_, y_, z_] := Bf[t, x, y, z][[3]];
+pt = {4/10, 17/10, 3/10, -2/10};
+d[f_, i_, h_] := (f @@ (pt + h UnitVector[4, i]) - f @@ (pt - h UnitVector[4, i]))/(2 h);
+res = Table[{h, Max[Abs[{d[E1, 1, h], d[E2, 1, h], d[E3, 1, h]} - {d[B3, 3, h] - d[B2, 4, h], d[B1, 4, h] - d[B3, 2, h], d[B2, 2, h] - d[B1, 3, h]}]], Abs[d[E1, 2, h] + d[E2, 3, h] + d[E3, 4, h]]}, {h, {10^-3, 10^-4, 10^-5}}];
+{thf @@ pt, res}
+
+Проверяю проектные требования: STATUS.md, diary.md, problem.md.
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: type STATUS.md & echo ======== & powershell -Command "Get-Content diary.md -Tail 12"
+
+# STATUS.md
+
+Обновлено: 2026-12-02 23:46. Раунд 1 (сценарий генератор/критик).
+
+## Где работа сейчас
+
+Задача `scenario/task.md` — точное поле в ПВ Минковского из поля в ПВ Риндлера
+преобразованием тензора $F_{\mu\nu}$ матрицей Якоби — выполнена.
+
+| Артефакт | Состояние |
+| --- | --- |
+| `src/e_b_minkowski.wls` | 9 блоков: поле Риндлера, обе матрицы Якоби, тензорный закон, подстановка, round trip, тождества, численная сверка, уравнения Максвелла (обе невязки), ортонормированная конвенция. Прогон: exit 0. |
+| `e_b_minkowski.tex` | Фрагмент под преамбулу `paper.tex` (T1 + english babel). Собирается через `\input`: 9 стр., 0 ошибок, 0 `Missing character`. |
+| `evidence/evidence.md` | Прогон `src/e_b_minkowski.wls`, независимый расчёт через `tool-mcp-wolfram`, лог сборки. |
+| `_build_test/` | `paper_test.tex` (копия `paper.tex` + `\input`), заглушка `figures/penrose.png`, логи. |
+| `bus/draft_1.md` | Черновик раунда 1. |
+
+## Что дальше
+
+1. Решение исследователя по `bus/draft_1.md`.
+2. Вне задачи раунда: пункты 2–6 `research/problem.md` (асимптотики M1–M3,
+   сравнение с преобразованной асимптотикой Риндлера, проверка Г1).
+3. Открытый вопрос проекта: в репозитории нет `paper/figures/penrose.png`,
+   поэтому `paper.tex` в текущем виде не собирается без заглушки.
+======== 
+[2026-12-02 20:42] D�D���D�D' 2, D�D�D�D��D�D�D,D� 6 (D_�?�,D_D�D_�?D�D,�?D_D�D�D�D�D��? D�D_D�D�D�D��+D,�?). D-D�D��?D_�?: D�D_D'D��?D�D�D,�,�O ���,D�D�?DD'D�D�D,D� D��<��D,�?D�D�D�D,D�D�. D�D'D�D�D�D�D_: D� �?D��?D,D��, D'D_D�D�D�D�D�D� D�D�D_D� 9 �?" F^R ��D�D�D_DD�D� D�D� rho (D�D�?D�.D_D' D� D_�?�,D_D�D_�?D�D,�?D_D�D�D�D�D_D��� D�D�D�D,�?�� e_tau = (1/rho) d_tau), �?�?D�D�D�D�D�D,D� �? D�D_D_�?D'D,D�D��,D�D_D1 D�D_D�D�D�D��+D,D�D1. DY�?D_D�D�?D�D�D_: F^M_ortho - rho F^M_coord = {0}, D_�,D�D_�^D�D�D,D� D�D_D�D�D_D�D�D��, = {rho, rho, rho}. D~�,D_D3: ���,D�D�?DD'D�D�D,D� �?�,D�D�D_ D��?D_D�D�?D�D�D��<D� �,D�D��,D_D�, D� D�D� D_D3D_D�D_�?D�D_D1.
+[2026-12-02 20:44] D�D���D�D' 2, D�D�D�D��D�D�D,D� 2 (D�D�D��?D�D�D, DoD�D��?D�D�D�D�D�). D-D�D��?D_�?: D��?D,D�D�?�,D, D_D�D� D�D�D��?D�D�D,. D�D'D�D�D�D�D_: D� �?D��?D,D��,D� D�D�D_D� 8 D�D��D��,D�D�, {h, |d_t E - rot B|, |div E|} �?D�D�D'D�D��OD�D_. DY�?D_D�D�?D�D�D_: D��?D_D3D_D� D'D��`�, 5.183e-7/5.184e-9/9.489e-11 D'D��? rot-���?D�D�D�D�D�D,�? D, 2.378e-6/2.378e-8/2.442e-10 D'D��? div E. D~�,D_D3: D� �,D�D��?�,D� D��?D,D�D�D'D�D��< D_D�D� �,�?D_D1D�D, �? ��D�D�D�D�D�D,D�D� ���?D�D�D�D�D�D,�?.
+[2026-12-02 20:46] D�D���D�D' 2, D�D�D�D��D�D�D,D� 3 (��D,�?D�D� D�D�D� �,D�D1D�D� �?D�D���D��O�,D��,D_D�). D-D�D��?D_�?: D'D_D�D_D�D�D,�,�O evidence/evidence.md. D�D'D�D�D�D�D_: D��<D�D_D' D��?D_D3D_D�D� src/e_b_minkowski.wls (exit 0) D'D_D�D,�?D�D� D� evidence/evidence.md �?D�D�D'D�D�D_D� A�DY�?D_D3D_D� src/e_b_minkowski.wlsA�. DY�?D_D�D�?D�D�D_: �إ,D�D�D,D� �.D�D_�?�,D� �,D�D1D�D�. D~�,D_D3: D��?D� ��D,�?D�D� ��D�?D�D_D�D,D�D� D��?D_D�D�?�?D�D��< D�D_ �,D�D1D��� �?D�D���D��O�,D��,D_D�.
+[2026-12-02 20:50] D�D���D�D' 2, D�D�D�D��D�D�D,D� 1 (D�D_D�D�D,D��?�+D,�?). D-D�D��?D_�?: D�D� ���,D�D�?DD'D��,�O D�D�D�D�?D�D_D�. D�D'D�D�D�D�D_: e_b_minkowski.tex D�D�?D�D�D,�?D�D� D�D_-D�D�D3D�D,D1�?D�D, (paper.tex D3�?��D�D,�, T1 fontenc D, english babel); �?D�D_�?D�D� D��?D_D�D�?D�D�D� D� _build_test: D�D_D�D,�? paper.tex �? \input{e_b_minkowski} D�D�?D�D' \end{document}, D�D�D3D����^D�D� figures/penrose.png (D� �?D�D�D_D�D,�,D_�?D,D, �?D,�?��D�D�D� D�D�,). DY�?D_D�D�?D�D�D_: pdflatex, 3 D��?D_�.D_D'D�, A�Output written on paper_test.pdf (9 pages)A�, 0 D_�^D,D�D_D�, 0 D�D�?D�D��?D�^�`D�D��<�. �?�?�<D�D_D�, 0 Missing character. D~�,D_D3: ���,D�D�?DD'D�D�D,D� D_ �?D�D_�?D�D� �,D�D�D�?�O D�D�?D�D_ D, D�D_�?D��?D_D,D�D�D_D'D,D�D_.
+[2026-12-02 20:52] D�D���D�D' 2, D�D�D�D��D�D�D,D� 5 (D�D�D�D_D�D����,D��,D,D�D�D_�?�,�O). D-D�D��?D_�?: ��D�?D��,�O D�D�D�D_D'D��?D�D�D��`D�D�D_D� ���,D�D�?DD'D�D�D,D�. D�D'D�D�D�D�D_: D,D� e_b_minkowski.tex ��D'D�D��`D� �,D�D�D,�? D_ D�D�D�D_D�D����,D��,D,D�D�D_�?�,D, A�D��?D,D�D��,D_�,D,D�D� + D��?D�D_D�?D�D�D_D�D�D�D,D� D_D�D_D�D,A�; D�D�D�?�,D_ D�D�D3D_ �?" D��?D_D�D�?�?D�D�D_D� ���,D�D�?DD'D�D�D,D� D_ D��<�?D_DD'D�D�D,D,: det J^{-1} = rho -> 0 D��?D, rho -> 0, D��?D�D_D�?D�D�D_D�D�D�D,D� D_D��?D�D'D�D�D�D�D_ �,D_D��OD�D_ D� D�D�D,D�D� |t| < x. DY�?D_D�D�?D�D�D_: det J^{-1} = rho D� D��?D_D3D_D�D� �?D��?D,D��,D�. D~�,D_D3: D��?D_�,D,D�D_�?D��D,D� �? paper.tex (�?�,�?D_D�D, 228-247) D, �? D"1 �?D��?�,D_.
+
+## 2026-12-02 23:46 - D�D���D�D' 1: �,D_��D�D_D� D�D_D�D� D� DoD,D�D�D_D��?D�D_D� D,D� D�D_D��? D�D,D�D'D�D�?D�
+
+- **D-D�D��?D_�?:** scenario/task.md - D�D_�?��D,�,D��,�O D� Wolfram �,D_��D�D_D� D�D_D�D� D� DYD' DoD,D�D�D_D��?D�D_D3D_ D,D� D�D_D��? D� DYD' D�D,D�D'D�D�?D� ��D�?D�D� D�D��,�?D,�+�� D_D�D_D�D,; �?D�D���D��O�,D��, D�D�D�D,�?D��,�O D� e_b_minkowski.tex.
+- **D�,D_ �?D'D�D�D�D�D_:** D��?D_��D,�,D�D��< AGENTS.md, scenario/task.md, GLOSSARY.md, ONTOLOGY.yaml, research/problem.md, paper/paper.tex (Eq. coordinate_transformation, connection_minkowski, connection_rindler, e_rindler, jacobi_matrix, e_b_minkowski), src/e_b_minkowski.wls, evidence/evidence.md, STATUS.md, bus/review_1.md. DY�?D_D3D�D�D� src/e_b_minkowski.wls (exit 0). D?D�D�D�D�D,�?D,D�D_, ��D�?D�D� tool-mcp-wolfram, �?D_D�?D�D�D_ �,D�D�D�D_�?D�D_D� D��?D�D_D�?D�D�D_D�D�D�D,D� F^M = J^T F^R J �? D���D��?: D��?D_D�D�D���,D_��D��<D1 �?D�D���D��O�,D��, D� D�D_D_�?D'D,D�D��,D��. D�D,D�D'D�D�?D� D, D�D_D'�?�,D�D�D_D�D�D� D� D�D_D_�?D'D,D�D��,�< DoD,D�D�D_D��?D�D_D3D_.
+- **DD�D� D��?D_D�D�?D�D�D_:** (1) D��<D�D_D' wolframscript D, D��<D�D_D' tool-mcp-wolfram �?D_D�D�D�D'D��Z�, D�D_��D�D�D�D�D_; (2) D,�,D_D3 �?D_D�D�D�D'D�D�, �? Eq. e_b_minkowski �?�,D��,�OD,; (3) round trip F^M -> F^R D'D��`�, D���D�D�D����Z �?D�D�D�D_�?�,�O; (4) ��D,�?D�D�D�D�D��? �?D�D�?D�D� max|Delta| = 1.55e-15; (5) ���?D�D�D�D�D�D,�? DoD�D��?D�D�D�D�D�: |d_t E - rot B| = 5.18e-7 -> 5.18e-9 -> 9.49e-11, |div E| = 2.38e-6 -> 2.38e-8 -> 2.44e-10; (6) pdflatex: 9 �?�,�?., 0 D_�^D,D�D_D�, 0 Missing character.
+- **D~�,D_D3:** e_b_minkowski.tex �?D_D'D�?DD,�, �,D_��D��<D1 �?D�D���D��O�,D��,; evidence/evidence.md D'D_D�D_D�D�D�D� D�D�D�D�D�D,�?D,D��<D� �?D��?�إ`�,D_D� D, D�D_D3D_D� �?D�D_�?D�D,.
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: type research\problem.md
+
+# Постановка задачи
+
+## Что дано
+
+Четырехмерное пространство-время (ПВ) Минковского:
+[
+ds^2 = dt^2 - dx^2 - dy^2 - dz^2,
+]
+четырехмерное пространство-время Риндлера, которое покрывает четверть Минковского $|t|<x$:
+[
+ds^2 = \rho^2 d\tau^2 - d\rho^2 - dy^2 - dz^2, \qquad \rho \geq 0
+]
+Дано преобразование координат:
+[
+t = \rho \sinh \tau, \qquad x = \rho \cosh \tau, y=y, z=z,
+]
+которое не сводится к тривиальному преобразованию на бесконечности ($t\to\pm \infty$, $x\to \pm \infty$) и, следовательно, не является в строгом смысле калибровочным преобразованием.
+
+Решается уравнение Максвелла в криволинейных координатах:
+[
+\frac{1}{\sqrt{-g}} \partial_{\mu} \left(\sqrt{-g} \, F^{\mu \nu}\right) = 4 \pi j^{\nu},
+]
+где $g_{\mu\nu}$ метрический тензор, $g=\det g_{\mu\nu}$, $F^{\mu\nu}=\partial^\mu A^\nu - \partial^\nu A^\mu$ электромагнитный тензор поля, $A_\mu$ четыре-потенциал, $j^\nu$ плотность тока. Этот ток создается равномерно ускоряющийся заряд с постоянным собственным ускорением $a$, который движется вдоль мировой линии:
+[
+z^{\mu}(\theta) = \left( \frac{1}{a} \sinh(a\theta), \frac{1}{a} \cosh(a\theta), 0, 0 \right),
+]
+где $\theta$ -- собственное время заряда.
+
+Электромагнитное поле отлично от нуля только в тех точках пространства-времени, которые удовлетворяют условию согласования (условию запаздывания), требующему, чтобы точки испускания и наблюдения были разделены светоподобным интервалом. В координатах Минковского это условие принимает вид:
+[
+\left(t-\frac{\sinh (a \theta )}{a}\right)^2 = \left(x - \frac{\cosh (a \theta )}{a}\right)^2+y^2+z^2.
+]
+Здесь $\theta$ -- собственное время излучения, $(t,x,y,z)$ -- координаты точки наблюдения, скорость света $c=1$.
+Аналогичное выражение в пространстве-времени Риндлера:
+[
+\cosh (\tau -a \theta ) = \frac{a}{2 \rho} \left(\rho^2 + y^2 + z^2 + a^{-2} \right),
+]
+где $(\tau, \rho, y, z)$ -- координаты точки наблюдения.
+
+## Что требуется
+
+1. Получить разные асимптотические регионы, когда время в конкретном пространстве-времени стремится к бесконечности: то есть, ответить на вопрос "Каким образом пространственные координаты стремятся к бесконечности, чтобы удовлетворить условие запаздывания?" Сделать это отдельно для ПВ Минковского и ПВ Риндлера.
+2. Получить асимптотическое поведение электромагнитного поля в Риндлере в разных асимптотических регионах.
+3. Получить асимптотическое поведение электромагнитного поля в Минковском в разных асимптотических регионах.
+4. Получить асимптотическое поведение матрицы перехода Якоби из ПВ Риндлера в ПВ Минковского в разных асимптотических регионах.
+5. Провести вычисление асимптотическое поведение электромагнитного поля в Минковском путем преобразования асимптотики поля Риндлера асимптотической матрицей Якоби.
+6. Сравнить вычисленную асимптотику поля в ПВ Минковского с полученной напрямую асимптотикой поля в ПВ Минковском: они должны совпасть с точностью до связи переменных, которую накладывает условие запаздывания.
+
+## Когда результат верен
+
+Исследователь оценивает верность результата.
+
+## Гипотезы и правило принятия
+
+- Г1. Асимптотика поля в ПВ Минковского, вычисленная с помощью асимптотических матриц перехода Якоби, равна асимптотике поля в ПВ Минковского, вычисленной напрямую.
+
+Правило принятия: Г1 и Г2 принимаются исследователем.
+
+Дата записи гипотез: 2026-11-30, до первого прогона.
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: dir /b _build_test\figures & echo ---- & type GLOSSARY.md
+
+penrose.png
+---- 
+# GLOSSARY.md — обозначения
+
+Каждый символ/обозначение встречается ровно в одном смысле. Если символ
+используется в разных смыслах — он помечен вопросом ко мне.
+
+## 1. Константы и параметры
+
+| Символ | Смысл | Единицы / размерность | Где встречается |
+|--------|-------|----------------------|-----------------|
+| `c` | Скорость света | `[длина][время]⁻¹` | AGENTS.md: `c = 1` |
+| `a` | Собственное ускорение заряда | `[длина]⁻¹` (при `c = 1`) | (1), (2), (3), (6)–(14) |
+| `q` | Заряд частицы | — | **Не входит явно в формулы.** Заряд absorbed в определение полей и источников. Уравнение (1) с `4π` справа указывает на гауссовы единицы (CGS Gaussian), где заряд и поле имеют одинаковую размерность. |
+
+## 2. Координаты
+
+| Символ | Смысл | Система координат | Где встречается |
+|--------|-------|-------------------|-----------------|
+| `t` | Временная координата | Минковские `(t, x, y, z)` | (1), (4), (2), (8), (9), (10), (11), (14) |
+| `x` | Пространственная координата (1-я) | Минковские `(t, x, y, z)` | (1), (4), (2), (8), (9), (10), (11), (14) |
+| `y` | Пространственная координата (2-я) | Минковские и Риндлерские (общая) | (1), (4), (2), (3), (6)–(14) |
+| `z` | Пространственная координата (3-я) | Минковские и Риндлерские (общая) | (1), (4), (2), (3), (6)–(14) |
+| `τ` | Временная координата Риндлера | Риндлерские `(τ, ρ, y, z)` | (3), (4), (5)–(9), (12), (13) |
+| `ρ` | Пространственная координата Риндлера (радиальная) | Риндлерские `(τ, ρ, y, z)` | (3), (4), (5)–(9), (12), (13) |
+
+## 3. Мировая линия и время
+
+| Символ | Смысл | Где встречается |
+|--------|-------|-----------------|
+| `θ` | Собственное время заряда (параметр мировой линии) | (1), (2), (3), (6), (7), (8), (9), (10), (11), (12), (13), (14) |
+| `z^{μ}(θ)` | Мировая линия заряда, 4-координата как функция θ | (1) |
+| `z^{0}` | Временная компонента мировой линии: `a⁻¹ sinh(aθ)` | (1) |
+| `z^{1}` | Пространственная компонента x мировой линии: `a⁻¹ cosh(aθ)` | (1) |
+| `z^{2}, z^{3}` | Компоненты y, z мировой линии: `0` | (1) |
+
+## 4. Метрика и геометрия
+
+| Символ | Смысл | Где встречается |
+|--------|-------|-----------------|
+| `g_{μν}` | Метрический тензор | (1) уравнение Максвелла |
+| `g` | Определитель метрики: `g = det(g_{μν})` | (1) уравнение Максвелла |
+| `√(-g)` | Корень из минус определителя метрики | (1) уравнение Максвелла |
+| `ds²` | Интервал (квадрат линейного элемента) | (1), (3) |
+| `J^{μ}_{ν}` | Матрица Якоби преобразования координат | (5) |
+| `∂_{μ}` | Частная производная по μ-й координате | (1), (8) |
+| `∂^{μ}` | Частная производная с поднятым индексом | (8) `F^{μν} = ∂^{μ}A^{ν} - ∂^{ν}A^{μ}` |
+
+## 5. Электромагнитное поле
+
+| Символ | Смысл | Где встречается |
+|--------|-------|-----------------|
+| `F^{μν}` | Электромагнитный тензор поля | (1), (8) |
+| `A_{μ}` | Четырёхпотенциал | (1) |
+| `A^{μ}` | Четырёхпотенциал в контравариантной форме | подразумевается в `F^{μν} = ∂^{μ}A^{ν} - ∂^{ν}A^{μ}`, но не появляется явно в формулах |
+| `j^{ν}` | Плотность тока (4-вектор) | (1) |
+| `E^{M}` | Электрическое поле в Минковских координатах | (10), (11), (12) |
+| `B^{M}` | Магнитное поле в Минковских координатах | (10), (11), (12) |
+| `E^{R}` | Электрическое поле в координатах Риндлера | (6), (7) |
+| `B^{R}` | Магнитное поле в координатах Риндлера | (6), (7) |
+| `S` | Вектор Пойнтинга (поток энергии) | Раздел 4, неявно через `dI/dΩ = (S, n) R²` |
+| `dI/dΩ` | Поток энергии на единицу телесного угла | Раздел 4 |
+| `Ω` | Телесный угол | Раздел 4 |
+| `n` | Единичный нормальный вектор на сфере на бесконечности | Раздел 4 |
+| `R` | Радиальная координата на сфере: `R = √(x² + y² + z²)`, при этом `t = R` | Раздел 4 |
+| `φ` | Угол в нестандартной параметризации сферы: `x = R cos(φ)`, `y = R sin(φ) cos(χ)`, `z = R sin(φ) sin(χ)` | Раздел 4 |
+| `χ` | Второй угол в нестандартной параметризации сферы | Раздел 4 |
+
+## 6. Асимптотические режимы
+
+| Символ | Смысл | Где встречается |
+|--------|-------|-----------------|
+| `R1` | Асимптотический режим Риндлера: `τ → ±∞`, `ρ → ∞`, `y, z ≪ ρ` | (6) |
+| `R2` | Асимптотический режим Риндлера: `τ → ±∞`, `y² + z² ≫ ρ²` | (7) |
+| `M1` | Асимптотический режим Минковского: `t → ±∞`, `y² + z² ≪ a⁻¹x` | (8) |
+| `M2` | Асимптотический режим Минковского: `t → ±∞`, `y² + z² ~ a⁻¹x` | (9) |
+| `M3` | Асимптотический режим Минковского за пределами клина Риндлера: `x < t`, `t → ∞` | Раздел 4 |
+| `J⁺` | Будущая светоподобная бесконечность (future null infinity) на диаграмме Пенроуза | Раздел 3, рис. 1 |
+
+## 7. Преобразования и пределы
+
+| Символ | Смысл | Где встречается |
+|--------|-------|-----------------|
+| `≃` | Асимптотическое равенство (leading order) | (7), (12), (13), (14) |
+| `≈` | Приближённое равенство (в асимптотиках) | (6), (8), (9), (14) |
+| `~` | Порядок величины (асимптотическое сравнение) | (9), (14) |
+| `→` | Предел (стремление к бесконечности или нулю) | (4), (6), (7), (8), (9), (10) |
+| `±` / `∓` | Знаки, связанные с `τ → +∞` / `τ → -∞` (и аналогично для `t`) | (6), (7), (8), (9), (12), (13), (14) |
+
+## 8. Индексы
+
+| Символ | Смысл | Где встречается |
+|--------|-------|-----------------|
+| `μ, ν, σ, ρ` | Четырёхмерные индексы (0, 1, 2, 3) | (1), (5), (8) |
+| `i, j, k` | Пространственные индексы (1, 2, 3) | неявно в векторных обозначениях E, B |
+
+## 9. Специальные обозначения
+
+| Символ | Смысл | Где встречается |
+|--------|-------|-----------------|
+| `sinh` | Гиперболический синус | (1), (2), (3), (4) |
+| `cosh` | Гиперболический косинус | (1), (2), (3), (4) |
+| `a⁻¹` | Обратное ускорение: `1/a` | (1), (2), (3), (6), (8), (9), (14) |
+| `e^{±aθ}` | Экспоненциальные комбинации: `exp(±aθ)` | (6), (7), (8), (9), (12), (13) |
+
+## 10. Вопросы к исследователю
+
+| Символ   | Вопрос                                                                                                                                                                                                                                                          |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `T^{μν}` | В абстракте упоминается "stress–energy flux at infinity", но тензор энергии-импульса `T^{μν}` не появляется ни в одной формуле статьи. Нужен ли он в глоссарии? Ответ: не нужен                                                                                 |
+| `ε₀`     | Уравнение (1) с `4π` справа однозначно указывает на гауссовы единицы (CGS Gaussian). Подтверждаете ли вы, что `ε₀` не используется? Ответ: подтверждаю                                                                                                          |
+| `φ, χ`   | Параметризация сферы в разделе 4: `x = R cos(φ), y = R sin(φ) cos(χ), z = R sin(φ) sin(χ)` — это нестандартная сферическая система. `φ` — угол от оси x (не от оси z, как в стандартной записи). Подтверждаете ли вы эту параметризацию? Ответ: подтверждаю     |
+| `q`      | Заряд не входит явно ни в одну формулу. Это означает, что заряд absorbed в определение полей (гауссовы единицы) или заряд равен 1 в используемых единицах? Ответ: absorbed                                                                                      |
+| `A^{μ}`  | Контравариантная форма четырёхпотенциала не появляется явно в формулах, только `A_{μ}` в определении `F^{μν}`. Нужен ли он в глоссарии? Ответ: не нужен                                                                                                         |
+| `R`      | В разделе 4 `R` используется как радиальная координата на сфере (`R = √(x²+y²+z²)`) и одновременно как значение времени (`t = R`). Это не конфликтует, так как на светоподобной поверхности `t² = x²+y²+z²`, то есть `t = R`. Подтверждаете? Ответ: подтверждаю |Собираю номера строк для замечаний.
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: powershell -Command "$i=0; Get-Content bus\draft_1.md | ForEach-Object { $i++; if ($_ -match 'независимо из уравнений|F\^M_ortho|O\(h\^2\)|J\^\\sigma|generated|Совпадение с известным') { \"$i : $_\" } }"
+
+156 :    `F^M_ortho - rho F^M_coord = {0}` D, `E^M_ortho / E^M_coord = {rho, rho, rho}`:
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: powershell -Command "$i=0; Get-Content bus\draft_1.md -Encoding UTF8 | ForEach-Object { $i++; if ($i -ge 130 -and $i -le 175) { \"$i| $_\" } }"
+
+The system cannot find the path specified.
+
+Command exited with code 255
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: powershell -NoProfile -Command "$i=0; Get-Content -LiteralPath 'bus\draft_1.md' | ForEach-Object { $i++; if ($i -ge 130 -and $i -le 175) { Write-Output ($i.ToString() + '| ' + $_) } }"
+
+130| 1. **D�D_D�D�D�D'D�D�D,D� �? D,D�D�D�?�,D��<D� �?D�D���D��O�,D��,D_D�.** D'�<�?D�DD�D�D,D� D,D� D�. 5 �?D_D�D�D�D'D�D�, D�D_��D�D�D�D�D_
+131|    �? Eq. `e_b_minkowski` �?�,D��,�OD,, D�D_D�����D�D�D��<D� D�D�D�D�D�D,�?D,D�D_ D,D� ���?D�D�D�D�D�D,D1 DoD�D��?D�D�D�D�D�
+132|    D� D�D_D_�?D'D,D�D��,D��. DoD,D�D�D_D��?D�D_D3D_. D?D�D�D�D�D,�?D,D��<D1 �?D��?�إ`�, ��D�?D�D� `tool-mcp-wolfram` D'D��`�,
+133|    �,D� DD� D�D_D�D�D_D�D�D��,�<.
+134| 2. **DD,�?D�D�D�D�D��? �?D�D�?D�D�.** DY�?�?D�D_D� ��D,�?D�D�D�D�D_D� D��<��D,�?D�D�D�D,D� �,D�D�D�D_�?D�D_D3D_ D�D�D�D_D�D� D� ��D�,�<�?�`�.
+135|    �,D_��D�D��. D�D�D,D�D� D�D,D�D'D�D�?D� ($a=1.3$, $a\theta=0.7$):
+136|    `numeric max|Delta| = 1.5543122344752192*^-15` D'D��? $\vec E^{M}$ D, $\vec B^{M}$.
+137| 3. **DzD�?D��,D,D�D_�?�,�O.** DzD�?D��,D�D_D� D��?D�D_D�?D�D�D_D�D�D�D,D� D�D_D�D��?D��%D�D�, D,�?�.D_D'D�D_D� D�D_D�D� D�D,D�D'D�D�?D�:
+138|    `round trip (back - F^R)` �?" D���D�D�D�D��? D�D��,�?D,�+D� $4\times4$.
+139| 4. **D��?D�D�D�D�D�D,�? DoD�D��?D�D�D�D�D�.** D"D��? D,�,D_D3D_D�D_D3D_ D�D_D��? �? �?D�D�D_D1 D�D�D�D,�?D,D�D_�?�,�O�Z
+140|    $\theta(t,x,y,z)$ D��?D_D�D�?D�D��< $\partial_{t}\vec E^{M}=\operatorname{rot}\vec B^{M}$
+141|    D, $\operatorname{div}\vec E^{M}=0$ �+D�D��,�?D�D��OD��<D�D, �?D�D�D�D_�?�,�?D�D, D��?D,
+142|    $h=10^{-3},10^{-4},10^{-5}$. D?D�D��?D�D�D, D��?D,D�D�D'D�D��< D_�,D'D�D��OD�D_ D�D_ ���?D�D�D�D�D�D,�?D�:
+143| 
+144|    | $h$ | $\lvert\partial_{t}\vec E^{M}-\operatorname{rot}\vec B^{M}\rvert$ | $\lvert\operatorname{div}\vec E^{M}\rvert$ |
+145|    | --- | --- | --- |
+146|    | $10^{-3}$ | $5.183\times10^{-7}$ | $2.378\times10^{-6}$ |
+147|    | $10^{-4}$ | $5.184\times10^{-9}$ | $2.378\times10^{-8}$ |
+148|    | $10^{-5}$ | $9.489\times10^{-11}$ | $2.442\times10^{-10}$ |
+149| 
+150|    DzD�D� ��D�<D�D��Z�, D�D�D� $O(h^{2})$.
+151| 5. **Dz�?�,D_D�D_�?D�D,�?D_D�D�D�D�D��? D�D_D�D�D�D��+D,�?.** D' D_�?�,D_D�D_�?D�D,�?D_D�D�D�D�D_D� D�D�D�D,�?D�
+152|    $e_{\hat\tau}=\rho^{-1}\partial_{\tau}$, $e_{\hat\rho}=\partial_{\rho}$,
+153|    $e_{\hat y}=\partial_{y}$, $e_{\hat z}=\partial_{z}$ D,D�D�D�D�
+154|    $F_{\tau i}=\rho\,E^{R}_{\hat i}$, �,D_ D�?�,�O D��?�` D�D_D�D� D�D,D�D'D�D�?D� ��D�D�D_DD�D�,�?�? D�D�
+155|    $\rho$ D_�,D�D_�?D,�,D�D��OD�D_ D�. 4. D�D��?�إ`�, D�D_D'�,D�D�?DD'D�D�,
+156|    `F^M_ortho - rho F^M_coord = {0}` D, `E^M_ortho / E^M_coord = {rho, rho, rho}`:
+157|    D� �?�,D_D1 D�D_D�D�D�D��+D,D, �?D�D���D��O�,D��, D��?D,D_D�?�`D� D�< D�D,�^D�D,D1 D�D�D_DD,�,D�D��O $\rho$ D, D�D�?D�?�,D�D� D�<
+158|    �?D_D�D�D�D'D��,�O �? Eq. `e_b_minkowski`. DYD_�?�,D_D��� D��.D_D' `e_rindler` ��D,�,D�D�,�?�? D�D�D�
+159|    D�D_D_�?D'D,D�D��,D��<D� D�D_D�D�D_D�D�D��,�<.
+160| 6. **D'�<�?D_DD'D�D�D,D� D�D� D3D_�?D,D�D_D��,D�.** $\det J^{-1}=\rho\to 0$ D��?D, $\rho\to 0$:
+161|    D�D�?D�D�D_�? D�D��,�?D,�+D�D1 D_D�D_D�D, D_D��?D�D'D�D��`D� �,D_D��OD�D_ D�D����,�?D, D�D�D,D�D� $|t|<x$ D, D��<�?D_DD'D�D�,�?�?
+162|    D�D� D3D_�?D,D�D_D��,D� D�D,D�D'D�D�?D�.
+163| 
+164| ## 7. D?�?�,D�,D�D��,�<
+165| 
+166| | DD�D1D� | D�D_D'D�?DD�D�D,D� |
+167| | --- | --- |
+168| | `e_b_minkowski.tex` | D�?D�D3D�D�D��, �?�,D��,�OD,: D_D�D_D�D�D���D�D�D,�?, D�D��,�?D,�+�< D_D�D_D�D,, �,D�D�D�D_�?D��<D1 D�D�D�D_D�, D��?D_D�D�D���,D_��D��<D1 �?D�D���D��O�,D��,, D,�,D_D3D_D�D_D� D�D_D�D�, D��?D_D�D�?D�D,. |
+169| | `src/e_b_minkowski.wls` | D�D��?D,D��, Wolfram Language, 9 D�D�D_D�D_D� D��<��D,�?D�D�D�D,D1. |
+170| | `evidence/evidence.md` | D'�<D�D_D' �?D��?D,D��,D�, D�D�D�D�D�D,�?D,D��<D1 �?D��?�إ`�, `tool-mcp-wolfram`, D�D_D3 �?D�D_�?D�D,. |
+171| | `_build_test/` | `paper_test.tex` (D�D_D�D,�? `paper.tex` + `\input{e_b_minkowski}`), D�D�D3D����^D�D� `figures/penrose.png`, D�D_D3D,. |
+172| 
+173| D�D�D_�?D�D� �,�?D�D3D�D�D��,D� D� �?D_�?�,D�D�D� �?�,D��,�OD,: `pdflatex -interaction=nonstopmode paper_test.tex`
+174| �+' `Output written on paper_test.pdf (9 pages, 376014 bytes)`, D_�^D,D�D_D� D�D�,,
+175| `Missing character` D�D�,, D�D�?D�D��?D�^�`D�D��<�. �?�?�<D�D_D� D�D�,.
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: powershell -NoProfile -Command "$i=0; Get-Content -LiteralPath 'bus\draft_1.md' | ForEach-Object { $i++; if (($i -ge 1 -and $i -le 12) -or ($i -ge 78 -and $i -le 92)) { Write-Output ($i.ToString() + '| ' + $_) } }"
+
+1| �?D_D��O: D3D�D�D�?D��,D_�?
+2| �?D���D�D': 1
+3| D_�?D�D_D�D�D�D_ D�D�: AGENTS.md, scenario/task.md, GLOSSARY.md, ONTOLOGY.yaml, research/problem.md, paper/paper.tex, src/e_b_minkowski.wls, evidence/evidence.md, STATUS.md, bus/review_1.md
+4| 
+5| # D�D_��D�D_D� D�D_D�D� D� D��?D_�?�,�?D�D��?�,D�D�-D��?D�D�D�D�D, DoD,D�D�D_D��?D�D_D3D_ D,D� D�D_D��? D� D��?D_�?�,�?D�D��?�,D�D�-D��?D�D�D�D�D, D�D,D�D'D�D�?D�
+6| 
+7| ## 1. D�,D_ �?D'D�D�D�D�D_
+8| 
+9| D-D�D'D���D� `scenario/task.md`: D�D_ D�D�D'D�D�D�D_D��� D�D_D��Z D� D�D_D_�?D'D,D�D��,D��. D�D,D�D'D�D�?D�
+10| (`e_rindler`) D�D_D�����D,�,�O �,D_��D�D_D� D�D_D�D� D� D�D_D_�?D'D,D�D��,D��. DoD,D�D�D_D��?D�D_D3D_ D��?D�D_D�?D�D�D_D�D�D�D,D�D�
+11| �,D�D�D�D_�?D� $F_{\mu\nu}$ D�D��,�?D,�+D�D1 D_D�D_D�D,; �?D�D���D��O�,D��, D�D�D�D,�?D��,�O D� `e_b_minkowski.tex`.
+12| 
+78| a\rho-\cosh(\tau-a\theta)\\
+79| a\,y\cosh\tau\\
+80| a\,z\cosh\tau
+81| \end{pmatrix},
+82| \qquad
+83| \vec B^{M}=\frac{1}{\rho^{2}\sinh^{3}(\tau-a\theta)}
+84| \begin{pmatrix}
+85| 0\\
+86| -a\,z\sinh\tau\\
+87| a\,y\sinh\tau
+88| \end{pmatrix}.$$
+89| 
+90| DYD_D�D_D�D�D_D�D�D��,D�D_: $E^{M}_{x}=E^{R}_{\rho}/\rho$, $E^{M}_{y}=E^{R}_{y}\cosh\tau/\rho$,
+91| $B^{M}_{y}=-E^{R}_{z}\sinh\tau/\rho$, $B^{M}_{z}=E^{R}_{y}\sinh\tau/\rho$.
+92| DoD�D3D�D,�,D�D_D� D�D_D�D� D�D_�?D�D��?D�,�?�? D��?D, $\vec B^{R}=0$, D�D_�,D_D��� �إ,D_ D�D��,�?D,�+D� D_D�D_D�D,
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: type bus\INDEX.md & echo ==== & powershell -NoProfile -Command "Get-Content -LiteralPath 'bus\review_1.md' -TotalCount 6"
+
+2026-12-02 20:49:30 | генератор | bus/draft_1.md | sha256 13ebf2568fac3ed6
+2026-12-02 20:55:08 | критик | bus/review_1.md | sha256 1d8b731d80e36a3b
+2026-12-02 21:04:26 | генератор | bus/draft_2.md | sha256 574e41b7c3f075a6
+2026-12-02 23:49:34 | генератор | bus/draft_1.md | sha256 7288e619c5373b2d
+==== 
+D'DD�D"D~DsD�: D_�,D�D�D_D�D�D�D_
+�?D_D��O: D��?D,�,D,D�
+�?D���D�D': 1
+
+## DD�D� D��?D_D�D�?D�D�D_
+
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: powershell -NoProfile -Command "Get-Content -LiteralPath 'bus\review_1.md' -Encoding UTF8 | Select-Object -First 60"
+
+???????: ?????????
+????: ??????
+?????: 1
+
+## ??? ?????????
+
+1. **?????? ???????????? ????????.** ? ??????? ???????? `tool/` ???, ??????? ??????? ?? ??????????
+   `python3 tool/text_tools_mcp.py --lint bus/draft_1.md` ?? ??????????? (????? ???). ?????????? ??????
+   ? ???????? ??????? ? ??????? ??????:
+   `python "C:\Users\ForcePC\source\ai\ai4physics\hw3_tools_scale\artefacts\hw3_starter\tool\text_tools_mcp.py" --lint bus\draft_1.md`
+   ?????: `{"file": "bus\\draft_1.md", "findings": 0, "items": []}` - ???????????? ???????? ???
+   (????????? 15 ??????: ??????, ??????????, ????????, ??????, ????????? ?????, ???????????? ???????).
+
+2. **????? - ?? ????? ??????????? ??????? `evidence/evidence.md`.** ? ??? ??????? ?????? ????????? ??
+   ??????? ?????: `Determinant: rho`, `J * J_inv = I: True`, `J_inv * J = I: True` ? ????? ???
+   `J^{-1} = [[cosh(tau)/rho, -sinh(tau)/rho, 0, 0], [-sinh(tau), cosh(tau), 0, 0], [0,0,1,0], [0,0,0,1]]`.
+   ????????? ????? ????????? ? ????? ??????????? ???, ??????? ??? ????????? ????????? ????????
+   `wolframscript -file src\e_b_minkowski.wls`. ????? ???????:
+   `det J = \[Rho]`;
+   `numeric max|Delta| = 1.5543122344752192*^-15`;
+   `round trip (back - F^R) = {{0,0,0,0},{0,0,0,0},{0,0,0,0},{0,0,0,0}}`;
+   `identities = {0, 0, 0, 0}`;
+   `Maxwell check {h, |dE-curlB|, |divE|} = {{1/1000, 5.183096174476987*^-7, 2.3780402230721975*^-6},
+   {1/10000, 5.183874163261493*^-9, 2.3782364966251635*^-8}, {1/100000, 9.488937413593135*^-11,
+   2.4424906541753444*^-10}}`.
+   ????????? ? ??????????: `det J = rho` (???. 15), `1.6e-15` (???. 34, ?????????? 1.5543e-15),
+   `5.2e-7 -> 5.2e-9 -> 9.5e-11` (???. 36, ?????????? 5.183e-7 / 5.184e-9 / 9.489e-11),
+   ??????????? ? ????????? (???. 35, 37).
+
+3. **?????????? ??????????.** ???????? ??????? ????????? (???. 27-28) ??????? ? `paper/paper.tex`,
+   Eq. `e_b_minkowski` (?????? 248-261): ????????? ????????, ??????? ????? `-a t z`, `a t y`.
+   ????????????? ????????? (???. 23-24) ?????? ? ??????? ??????? (`E^M (? ??????????? ????????)`,
+   `B^M (? ??????????? ????????)`) - ????????? ? ????????? ?? `Csch[a\[Theta]-\[Tau]]^3 = -Csch[\[Tau]-a\[Theta]]^3`.
+
+4. **?????????? ?????? ? ?????? ? ??????????.** `scenario/task.md` ?????? ?? ??????; ??????????????
+   ?????????? - �?????????? ?????? ? ???? e_b_minkowski.tex� - ?????????: ???? ??????????, ???? ? ???
+   ????????? ? Eq. `e_b_minkowski` ??????. ?????????? �? ??????? Wolfram� ?????????: `src/e_b_minkowski.wls`
+   ??????????? ? ????????????? ?????????.
+
+5. **???????? ??????????? ? ??????????.** ????? `paper/paper.tex` ? `\input{e_b_minkowski}` ?????
+   `\end{document}`  `pdflatex -interaction=nonstopmode paper_test.tex`:
+   `! LaTeX Error: Unicode character ? (U+0422)` (? ????? ?? ???? ????????????? ????????),
+   `==> Fatal error occurred, no output PDF file produced!`.
+   ????????? ?????? ? `\usepackage[T2A]{fontenc}`, `\usepackage[russian,english]{babel}` ? ?????? 2 ??:
+   `Output written on wrap3.pdf (2 pages, 182772 bytes)`.
+
+6. **???????? ???????????.** `sympy`: `det(paper J) = 1/rho`, `det(draft J) = rho`,
+   `paper J == inverse(draft J): True`.
+
+7. **???????? ??????? ?????????? ? ????????????????? ?????????.** ????? ?? `src/e_b_minkowski.wls`:
+   `{'orthonormal': 0, 'lapse': 0, 'ortho': 0, 'E^': 0}` - ?????????? ???.
+
+## ?????????
+
+1. **???. 9 ? 38 - ??????????? ? ?????????? ???????.** �???????? ??? `\input` ? `paper.tex`, ?????????????
+   ??? ??????� ? �`e_b_minkowski.tex` ?????????? `pdflatex` ??? ?????? (2 ???.)� ?? ??????????????:
+   ??? `\input` ? `paper.tex` ?????? ?????? ???????? (`Unicode character ? (U+0422)`, PDF ?? ??????),
+   ?????? ??? ? `paper.tex` ????? `\usepackage[T1]{fontenc}` ? `\usepackage[english]{babel}`, ? ????????
+   ??????? ??-??????. ????? �2 ???.� ??????????????? ?????? ? ??????????? ????????? ? `T2A`/`russian`
+   ? ?????? 2 ??, ?? ???? ?? ? ??? ??????, ? ??????? ??????? ????????.
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: powershell -NoProfile -Command "$i=0; Get-Content -LiteralPath 'bus\draft_1.md' | ForEach-Object { $i++; if ($i -ge 60 -and $i -le 72) { Write-Output ($i.ToString() + '| ' + $_) } }"
+
+60| \end{pmatrix},
+61| \qquad \det J^{-1}=\rho.$$
+62| 
+63| DY�?D_D�D�?D�D�D_ �?D,D�D�D_D��OD�D_: D�D��,�?D,�+�< D�D�D�D,D�D�D_ D_D�?D��,D��<, `paper J == dx_R/dx_M : True`,
+64| `F^M via paper J equals F^M via (J^-1) : True`. D�D�D� D�D�D� $\det J^{-1}=\rho\to 0$
+65| D��?D, $\rho\to 0$, D��?D�D_D�?D�D�D_D�D�D�D,D� D�D_D��?�<D�D�D�, �,D_D��OD�D_ D�D�D,D� $|t|<x$ D, D��<�?D_DD'D�D�,�?�?
+66| D�D� D3D_�?D,D�D_D��,D� D�D,D�D'D�D�?D�.
+67| 
+68| ## 4. D�D�D�D�D_�?D��<D1 D�D�D�D_D� D, D��?D_D�D�D���,D_��D��<D1 �?D�D���D��O�,D��,
+69| 
+70| $$F^{M}_{\mu\nu}=J^{\sigma}{}_{\mu}J^{\rho}{}_{\nu}F^{R}_{\sigma\rho}
+71| =\frac{\partial x^{\sigma}_{R}}{\partial x^{\mu}_{M}}\frac{\partial x^{\rho}_{R}}{\partial x^{\nu}_{M}}F^{R}_{\sigma\rho}.$$
+72| 
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: powershell -NoProfile -Command "$i=0; Get-Content -LiteralPath 'e_b_minkowski.tex' | ForEach-Object { $i++; if ($_ -match 'obtained independently|F\^\{M\}_\{\\mu\\nu\}|orthonormal|O\(h\^\{2\}\)|Status:') { Write-Output ($i.ToString() + '| ' + $_) } }"
+
+13| %  Status: [generated] Wolfram Language; checks in Sec. 6, raw output in
+43| orthonormal-frame convention is discussed in Sec.~6(e).
+92| F^{M}_{\mu\nu}
+166| Eq.~\eqref{e_b_minkowski} of the paper, which was obtained independently by
+174| $F^{R}_{\sigma\rho} = (J^{-1})^{\mu}{}_{\sigma}(J^{-1})^{\nu}{}_{\rho}F^{M}_{\mu\nu}$
+188| both decreasing as $O(h^{2})$ and vanishing in the limit $h \to 0$.
+189| \item \emph{Orthonormal-frame convention.} In the orthonormal frame
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: powershell -NoProfile -Command "$i=0; Get-Content -LiteralPath 'paper\paper.tex' | ForEach-Object { $i++; if ($i -ge 178 -and $i -le 184) { Write-Output ($i.ToString() + '| ' + $_) }; if ($i -ge 244 -and $i -le 248) { Write-Output ($i.ToString() + '| ' + $_) } }"
+
+178|     \label{figure:penrose}
+179| \end{figure}
+180| 
+181| In Rindler coordinates, the magnetic field vanishes, while the electric field is nonzero \cite{Akhmedov:2025}, \cite{Kalinov}:
+182| \begin{align} \label{e_rindler}
+183| \vec{E}^{R} = \frac{1}{\rho \sinh^3 (\tau -a \theta )}
+184| \begin{pmatrix}
+244| 
+245| Thus, one obtains a nonvanishing magnetic field. Furthermore,
+246| after using the matching relation $e^{\pm \tau} \approx a \rho e^{\pm a \theta}$ valid in this limit and subsequently expressing the result in Minkowski coordinates, one recovers the same asymptotic expressions. Indeed, the electric and magnetic fields in Minkowski coordinates are given by \cite{Akhmedov:2025}, \cite{Kalinov}:
+247| \begin{align} \label{e_b_minkowski}
+248| \vec{E}^{M} &= \frac{1}{(t \cosh(a \theta) - x \sinh (a \theta ))^3}Проверяю оставшиеся два уравнения Максвелла (div B = 0, ∂_t B = −rot E), которых нет в черновике.
+
+
+  ────────────────────────────────────────
+  ▸ wolfram_to_tex tool-mcp-wolfram
+    code: a = 13/10;
+thf[t_?NumericQ, x_?NumericQ, y_?NumericQ, z_?NumericQ] := th /. FindRoot[(t - Sinh[a th]/a)^2 - (x - Cosh[a th]/a)^2 - y^2 - z^2, {th, 0.5}, WorkingPrecision -> 40];
+Ef[t_, x_, y_, z_] := Module[{th = thf[t, x, y, z], Dn}, Dn = (t Cosh[a th] - x Sinh[a th])^3; {a (x^2 - t^2) - x Cosh[a th] + t Sinh[a th], a x y, a x z}/Dn];
+Bf[t_, x_, y_, z_] := Module[{th = thf[t, x, y, z], Dn}, Dn = (t Cosh[a th] - x Sinh[a th])^3; {0, -a t z, a t y}/Dn];
+E1[t_, x_, y_, z_] := Ef[t, x, y, z][[1]]; E2[t_, x_, y_, z_] := Ef[t, x, y, z][[2]]; E3[t_, x_, y_, z_] := Ef[t, x, y, z][[3]];
+B1[t_, x_, y_, z_] := Bf[t, x, y, z][[1]]; B2[t_, x_, y_, z_] := Bf[t, x, y, z][[2]]; B3[t_, x_, y_, z_] := Bf[t, x, y, z][[3]];
+pt = {4/10, 17/10, 3/10, -2/10};
+d[f_, i_, h_] := (f @@ (pt + h UnitVector[4, i]) - f @@ (pt - h UnitVector[4, i]))/(2 h);
+h = 10^-4;
+divB = d[B1, 2, h] + d[B2, 3, h] + d[B3, 4, h];
+far = Max[Abs[{d[B1, 1, h], d[B2, 1, h], d[B3, 1, h]} + {d[E3, 3, h] - d[E2, 4, h], d[E1, 4, h] - d[E3, 2, h], d[E2, 2, h] - d[E1, 3, h]}]];
+{divB, far}
+
+Все проверки выполнены. Записываю рецензию.
+
+
+  ────────────────────────────────────────
+  ▸ write
+    path bus/review_1.md
+    content: ВЕРДИКТ: отклонено
+
+роль: критик
+раунд: 1
+предмет: bus/draft_1.md, e_b_minkowski.tex, src/e_b_minkowski.wls, evidence/evidence.md
+
+## Чем проверено
+
+1. **Матрица Якоби (draft §3).** `tool-mcp-wolfram` (`wolfram_to_tex`):
+   `FullSimplify[D[{ArcTanh[t/x], Sqrt[x^2-t^2], y, z}, {{t,x,y,z}}] /. {t->rho Sinh[tau], x->rho Cosh[tau]} - Jpaper]`
+   → нулевая матрица 4×4; `Det[Jpaper]` → `1/rho`;
+   `Inverse[Jpaper] - {{rho Cosh[tau], Sinh[tau]}, {rho Sinh[tau], Cosh[tau]}}` → нулевая матрица.
+   Подтверждено: матрица статьи — это действительно ∂x_R/∂x_M, det = 1/ρ, обратная — ∂x_M/∂x_R.
+
+2. **Тензорный закон и итоговое поле (draft §4, §5).** `tool-mcp-wolfram`:
+   `ER` из `e_rindler`, `FR` с `F_{τi}=E^R_i`, `FM = Transpose[J].FR.J`,
+   `EM = {FM[[1,2]],FM[[1,3]],FM[[1,4]]}`, `BM = {-FM[[3,4]],FM[[2,4]],-FM[[2,3]]}`.
+   Разности с промежуточным результатом черновика (§4) и с формулой статьи
+   `e_b_minkowski` после подстановки `t->rho Sinh[tau], x->rho Cosh[tau]`:
+   `{d1,d2,d3,d4}` → матрица 4×3 из нулей. Все четыре разности нулевые.
+
+3. **Уравнения Максвелла (draft §6.4).** `tool-mcp-wolfram`, θ берётся из
+   `connection_minkowski` через `FindRoot` (независимо от риндлеровской формулы):
+   θ = 0.8172609…, точка (0.4, 1.7, 0.3, −0.2), a = 1.3.
+   `|∂_t E − rot B|` = 5.183e-7 / 5.183e-9 / 5.183e-11 при h = 1e-3/1e-4/1e-5;
+   `|div E|` = 2.378e-6 / 2.378e-8 / 2.378e-10.
+   Дополнительно (в черновике не проверялось): `div B` = 1.27e-10,
+   `|∂_t B + rot E|` = 3.57e-8 при h = 1e-4. Поле — полное вакуумное решение.
+
+4. **Источники формул.** `findstr /n "e_b_minkowski e_rindler" paper\paper.tex`:
+   `e_rindler` — строка 182, `e_b_minkowski` — строка 247. Обе формулы
+   предварены ссылками `\cite{Akhmedov:2025}, \cite{Kalinov}`
+   (строки 181 и 246 соответственно).
+
+5. **Сборка (draft §7).** `findstr /c:"Output written" /c:"! " /c:"Missing character" /c:"Undefined" _build_test\paper_test.log`
+   → `Output written on paper_test.pdf (9 pages, 376014 bytes).` — единственная строка;
+   ошибок, `Missing character` и неразрешённых ссылок нет.
+   `Get-FileHash` корневого `e_b_minkowski.tex` и `_build_test\e_b_minkowski.tex` → `same=True`.
+
+6. **Шина.** `type bus\INDEX.md`: `review_1.md` зарегистрирован 2026-12-02 20:55:08,
+   `draft_1.md` — 2026-12-02 23:49:34.
+
+## Что подтверждено и менять не нужно
+
+- Итоговое выражение (draft §5, `e_b_minkowski.tex` §5) **точно** совпадает с
+  Eq. `e_b_minkowski` статьи — проверено символьно, разность нулевая.
+- Промежуточный результат в координатах Риндлера (§4) верен.
+- Отождествление матрицы статьи с ∂x_R/∂x_M (§3) верно.
+- Численные невязки §6.4 воспроизводятся.
+- Утверждение о сборке (§7) соответствует логу.
+
+## Замечания
+
+1. **Строка 3 — ложная ссылка на источник.** В строке «основано на:» указан
+   `bus/review_1.md`. В сценарии критик пишет `review_1.md` **после** `draft_1.md`;
+   по `bus/INDEX.md` `review_1.md` зарегистрирован в 20:55:08, а `draft_1.md` — в 23:49:34.
+   Файл, который лежит на диске, — рецензия на **другой** черновик (упоминает
+   `tool/text_tools_mcp.py --lint`, `wrap3.pdf`, `T2A`/`russian` babel) и источником
+   этой работы не является. Строку убрать.
+
+2. **Строки 130–133 (§6.1) и `e_b_minkowski.tex`:166 — неверная атрибуция.**
+   «…совпадает почленно с Eq. `e_b_minkowski` статьи, полученным независимо из
+   уравнений Максвелла в координатах Минковского» / «which was obtained independently
+   by solving the Maxwell equations in Minkowski coordinates». В `paper.tex`:246
+   сказано: «the electric and magnetic fields in Minkowski coordinates are given by
+   `\cite{Akhmedov:2025}`, `\cite{Kalinov}`» — статья это уравнение **не выводит**,
+   а цитирует. Более того, `e_rindler` (`paper.tex`:181) цитируется по тем же двум
+   источникам, поэтому совпадение — проверка согласованности двух формул из одного
+   источника, а не независимая верификация. Формулировку исправить; проверку называть
+   проверкой согласованности (её реальная ценность — фиксация координатной, а не
+   ортонормированной конвенции).
+
+3. **Строка 156 (§6.5) и `e_b_minkowski.tex`:189–196 — тавтологическая «проверка».**
+   `F^M_ortho - rho F^M_coord = {0}` не может не выполняться: в скрипте
+   `FRortho = \[Rho] FR` задано определением, поэтому `FMortho = ρ FM` тождественно.
+   Подавать это как «Расчёт подтверждает» нельзя. Содержательная часть §6.5 (что
+   ортонормированное чтение дало бы лишний множитель ρ) верна — её и оставить,
+   но как аргумент, а не как численную проверку.
+
+4. **Строки 148, 150 (§6.4) и `e_b_minkowski.tex`:188 — утверждение об O(h²)
+   не следует из собственной таблицы.** Третья строка (9.489e-11) в 1.83 раза
+   больше значения, ожидаемого при чистом O(h²) (≈5.18e-11): это уровень округления
+   выбранной ветви θ. Независимый прогон с другой ветвью даёт 5.183e-11, то есть
+   чистое O(h²). Написать: O(h²) для h = 1e-3, 1e-4, на h = 1e-5 — предел округления.
+
+5. **Строки 70–71 (§4) и `e_b_minkowski.tex`:92 — ρ как немой индекс и как
+   координата в одном выражении.** В `F^{M}_{\mu\nu}=J^{\sigma}{}_{\mu}J^{\rho}{}_{\nu}F^{R}_{\sigma\rho}`
+   символ ρ одновременно индекс суммирования и радиальная координата Риндлера,
+   стоящая в знаменателе следующей же формулы. `GLOSSARY.md` §8 перечисляет ρ и как
+   4-индекс, и как координату. В фрагменте заменить немой индекс (например, на λ).
+
+6. **`e_b_minkowski.tex`:13 — маркер фрагмента.** Стоит `[generated]`; `AGENTS.md` §5
+   требует `[порождено]`, `[написано]` или `[источник]`.
+
+7. **§6.4 — проверены 2 уравнения Максвелла из 4.** `div B = 0` и
+   `∂_t B = −rot E` не проверялись. Я их проверил: обе невязки на уровне округления
+   (1.27e-10 и 3.57e-8 при h = 1e-4), то есть поле — полное вакуумное решение.
+   Либо добавить эти две проверки, либо явно ограничить утверждение.
+
+## Итог
+
+Вычисление верное: итоговое поле в точности совпадает с Eq. `e_b_minkowski`,
+тензорный закон и матрица Якоби применены правильно, сборка проходит. Отклонение —
+из-за замечаний 1–5 к тексту черновика (ложная ссылка на источник, неверная
+атрибуция, тавтологическая проверка, необоснованное O(h²), коллизия обозначений),
+а не из-за результата.
+
+
+Wrote bus/review_1.md (106 lines)
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: powershell -NoProfile -Command "Get-Content -LiteralPath 'bus\review_1.md' -TotalCount 1"
+
+D'DD�D"D~DsD�: D_�,D�D�D_D�D�D�D_
+
+
+  ────────────────────────────────────────
+  ▸ shell
+    command: powershell -NoProfile -Command "$l=(Get-Content -LiteralPath 'bus\review_1.md' -Encoding UTF8 -TotalCount 1); Write-Output ('len=' + $l.Length); Write-Output ('match=' + ($l -eq 'ВЕРДИКТ: отклонено')); $b=[System.IO.File]::ReadAllBytes('bus\review_1.md')[0..5]; Write-Output ($b -join ',')"
+
+len=18
+match=True
+208,146,208,149,208,160Проверка завершена. Итог:
+
+**Вердикт: отклонено.** Вычисление верное — итоговое поле символьно совпадает с Eq. `e_b_minkowski` статьи (все четыре разности нулевые), матрица Якоби отождествлена правильно, сборка проходит (9 стр., 0 ошибок). Отклонение — из-за дефектов текста черновика:
+
+1. стр. 3 — `bus/review_1.md` указан источником, хотя по `bus/INDEX.md` он написан позже черновика и относится к другому проекту;
+2. стр. 130–133 и `e_b_minkowski.tex`:166 — неверная атрибуция: `paper.tex`:246 цитирует `\cite{Akhmedov:2025}, \cite{Kalinov}`, а не выводит уравнение; `e_rindler` (`paper.tex`:181) — из тех же источников, значит «независимость» проверки завышена;
+3. стр. 156 — «проверка» `F^M_ortho - rho F^M_coord = {0}` тавтологична (`FRortho := ρ FR` задано определением);
+4. стр. 148, 150 — третья строка таблицы (9.489e-11) не согласуется с заявленным O(h²); мой прогон с другой ветвью θ даёт 5.183e-11;
+5. стр. 70–71 — ρ одновременно немой индекс и координата в одном выражении.
+
+Плюс три мелких: маркер `[generated]` вместо `[порождено]`, проверены 2 уравнения Максвелла из 4 (я проверил остальные — держатся), и оговорка про предел округления.
+
+рецензия записана
+
+  ─── AI4Science ───────────────────────────────────────────────
+    ИИ-ассистент исследователя
+    Инференс  →  Контекст  →  Верификация
+  ─────────────────────────────────────────────────────────────
+    Модель:    deepseek-v4-flash/latest (Yandex AI Studio)
+    Контекст:  1M токенов, сжатие истории при 99k
+    Режим:     auto
+    Lean 4:    подключён (https://scilibai.ru/grag)
+    Бюджет:    9,118,650 / 20,000,000 токенов сегодня
+  ─────────────────────────────────────────────────────────────
+    Курс ШАД «ИИ-ассистенты для исследователя. AI4Science»
+    Модель:    /model <алиас> — qwen qwen235 deepseek gptoss junior
+    Команды:   /status  /mode <режим>  /plan <задача>  /compact  /help  /exit
+
