@@ -9,6 +9,35 @@
 
 Сложные вычисления дешевле делать в Wolfram Mathematica. Этот инструмент отправляет выражения для получения ответа в Wolfram и получает ответ в виде Latex-кода, который удобно вставить в проект.
 
+tool/tool_mcp_wolfram.py
+wolfram_to_tex
+
+def wolfram_to_tex(
+    code: str,
+    target: str | None = None,
+    label: str | None = None,
+    timeout: float = 30.0,
+) -> str:
+    """Вычислить выражение Wolfram Language и вернуть LaTeX-фрагмент для статьи.
+    Если задан `target`, дописать equation-окружение в конец .tex-файла.
+
+    Вызывать, когда для статьи по теоретической физике нужен точный символьный
+    результат (интеграл, сумма, решение уравнения, упрощение, ряд) и его
+    LaTeX-запись.
+
+    code — выражение Wolfram Language, например:
+           Integrate[x^2 Exp[-a x], {x, 0, Infinity}]
+           DSolve[{y''[t] + w^2 y[t] == 0, y[0] == 1, y'[0] == 0}, y[t], t]
+           Series[1/Cos[x], {x, 0, 6}]
+    target — путь к .tex-файлу статьи относительно папки проекта; при задании
+             результат дописывается в конец файла как окружение equation.
+    label — метка уравнения (для \\label{eq:<label>} и \\eqref).
+    timeout — лимит времени wolframscript в секундах.
+
+    Возвращает JSON: {code, latex, equation, target?, bytes_written?} или {error}.
+    Требует локально установленный wolframscript.
+    """
+
 `[порождено]`: весь инструмент порожден моделью. Проверен исследователем, дописаны небольшие тесты, ответ которых известен исследователю заранее.
 
 Проверка без агента и без Wolfram:  `python tool/tool_mcp_wolfram.py --selftest`
@@ -18,8 +47,6 @@ wolfram_to_tex: проверки пройдены; пример equation:
 \begin{equation}
   \frac{x^3}{3} \label{eq:volume}
 \end{equation}
-
-Вызов из командной строки (нужен wolframscript):    `python tool/tool_mcp_wolfram.py "Integrate[x^2 Exp[-a x], {x, 0, Infinity}]"`
 
 ## 2. Вызов по описанию
 
