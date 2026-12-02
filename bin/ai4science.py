@@ -93,7 +93,7 @@ YANDEX_HOST = "https://llm.api.cloud.yandex.net"
 # удаление папки не оставляет следов, настройки отдельного Goose не затрагиваются.
 GOOSE_HOME = REPO / ".goose"
 DEFAULT_LEAN_URL = "https://scilibai.ru/grag"
-DAILY_TOKEN_LIMIT = int(os.environ.get("AI4SCIENCE_DAILY_TOKEN_LIMIT", "3000000"))
+DAILY_TOKEN_LIMIT = int(os.environ.get("AI4SCIENCE_DAILY_TOKEN_LIMIT", "20000000"))
 VALID_GOOSE_MODES = {"auto", "smart_approve", "approve", "chat"}
 MIN_TOOLS = 10
 

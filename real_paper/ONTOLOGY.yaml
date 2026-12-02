@@ -1,0 +1,385 @@
+# ONTOLOGY.yaml — онтология проекта
+# «On radiation from hyperbolic motion, behavior of electromagnetic fields,
+#  and coordinate transformations at infinity»
+
+# ============================================================================
+# 1. КЛАССЫ ОБЪЕКТОВ
+# ============================================================================
+
+classes:
+
+  Spacetime:
+    description: >
+      Четырёхмерное псевдориманово многообразие с метрикой сигнатуры (+,-,-,-).
+      В проекте рассматриваются два представления одного и того же пространства-
+      времени Минковского: глобальные координаты (Минковские) и координаты
+      Риндлера, покрывающие только часть (клин Риндлера |t| < x, ρ > 0).
+    attributes:
+      metric:
+        type: MetricTensor
+        description: Метрический тензор g_{μν}
+      signature:
+        type: string
+        value: "(+,-,-,-)"
+      units:
+        type: string
+        value: "c = 1"
+
+  MetricTensor:
+    description: >
+      Симметрический тензор второго ранга, определяющий геометрию пространства-
+      времени. В проекте — g^{M}_{μν} (Минковский) и g^{R}_{μν} (Риндлер).
+    attributes:
+      determinant:
+        type: float
+        description: g = det(g_{μν})
+      sqrt_neg_g:
+        type: float
+        description: √(-g), входит в уравнения Максвелла
+
+  CoordinateSystem:
+    description: >
+      Система координат на многообразии. В проекте — Минковские (t,x,y,z) и
+      Риндлерские (τ,ρ,y,z). Преобразование между ними задаётся (4).
+    attributes:
+      name:
+        type: string
+        enum: [Minkowski, Rindler]
+      coordinates:
+        type: list
+        description: Имена координатных функций
+      domain:
+        type: string
+        description: Область определения (например, клин Риндлера)
+
+  Transformation:
+    description: >
+      Преобразование координат между системами. В проекте — (4):
+      t = ρ sinh τ, x = ρ cosh τ, y = y, z = z.
+      Не является тривиальным на бесконечности; матрица Якоби сингулярна
+      на горизонте Риндлера (ρ = 0).
+    attributes:
+      type:
+        type: string
+        enum: [coordinate, jacobian]
+      matrix:
+        type: Matrix
+        description: Матрица Якоби J^{μ}_{ν} = ∂x^{μ}/∂x̃^{ν}
+      singular_at:
+        type: string
+        description: Где преобразование вырождается
+
+  Worldline:
+    description: >
+      Мировая линия равномерно ускоряющейся частицы с собственным ускорением a.
+      Гиперболическое движение (1): z^{μ}(θ) = (a^{-1} sinh(aθ), a^{-1} cosh(aθ), 0, 0).
+    attributes:
+      proper_acceleration:
+        type: float
+        description: Постоянное собственное ускорение a
+      proper_time:
+        type: string
+        description: Собственное время θ
+
+  ElectromagneticField:
+    description: >
+      Электромагнитное поле, создаваемое равномерно ускоряющимся зарядом.
+      Описывается тензором F^{μν} и трёхмерными векторами E, B.
+      В клине Риндлера B = 0, в Минковских координатах B ≠ 0.
+    attributes:
+      tensor:
+        type: Tensor
+        description: F^{μν} = ∂^{μ}A^{ν} - ∂^{ν}A^{μ}
+      four_potential:
+        type: Vector
+        description: A_{μ} — четырёхпотенциал
+      electric_field:
+        type: Vector
+        description: E — электрическое поле (трёхмерное)
+      magnetic_field:
+        type: Vector
+        description: B — магнитное поле (трёхмерное)
+      frame:
+        type: string
+        enum: [Minkowski, Rindler]
+
+  CurrentDensity:
+    description: >
+      Плотность тока j^{ν}, создаваемая равномерно ускоряющимся зарядом.
+      Входит в уравнение Максвелла (1).
+    attributes:
+      four_vector:
+        type: Vector
+        description: j^{ν} — четырёхвектор плотности тока
+      source:
+        type: Worldline
+        description: Источник тока — мировая линия заряда
+
+  RetardationCondition:
+    description: >
+      Условие запаздывания: связь между точкой испускания и точкой наблюдения
+      через светоподобный интервал. В Минковских координатах — (2),
+      в координатах Риндлера — (3).
+    attributes:
+      form:
+        type: string
+        enum: [Minkowski, Rindler]
+      equation:
+        type: string
+        description: Аналитическое выражение условия
+
+  AsymptoticRegion:
+    description: >
+      Асимптотический предел, в котором исследуется поведение полей и
+      преобразований. В проекте — четыре режима: R1, R2, M1, M2, M3.
+      R1/M1 — правое будущее светоподобное бесконечное расстояние (J⁺)
+      в клине Риндлера; R2/M2 — область больших поперечных координат;
+      M3 — область за пределами клина Риндлера (x < t).
+    attributes:
+      label:
+        type: string
+        enum: [R1, R2, M1, M2, M3]
+      limit:
+        type: string
+        description: Предел (τ → ±∞, t → ±∞, ρ → ∞, y²+z² → ∞ и т.д.)
+      parent_spacetime:
+        type: string
+        enum: [Minkowski, Rindler]
+
+  EnergyFlux:
+    description: >
+      Поток электромагнитной энергии через поверхность на бесконечности.
+      Вычисляется через вектор Пойнтинга S. В области M3 поток ненулевой,
+      что свидетельствует об излучении.
+    attributes:
+      density:
+        type: float
+        description: dI/dΩ — поток на единицу телесного угла
+      surface:
+        type: string
+        description: Поверхность интегрирования (сфера R → ∞)
+
+  Hypothesis:
+    description: >
+      Проверяемое утверждение о равенстве асимптотик поля в Минковских
+      координатах, полученных двумя путями: напрямую и через преобразование
+      из Риндлерских координат с помощью матрицы Якоби.
+    attributes:
+      id:
+        type: string
+        enum: [Г1, Г2]
+      statement:
+        type: string
+        description: Формулировка гипотезы
+      status:
+        type: string
+        enum: [pending, accepted, rejected]
+
+# ============================================================================
+# 2. ОТНОШЕНИЯ
+# ============================================================================
+
+relations:
+
+  Spacetime.has_metric:
+    domain: Spacetime
+    range: MetricTensor
+    description: Каждое пространство-время обладает метрическим тензором
+
+  Spacetime.has_coordinate_system:
+    domain: Spacetime
+    range: CoordinateSystem
+    description: Пространство-время описывается системой координат
+
+  CoordinateSystem.transforms_to:
+    domain: CoordinateSystem
+    range: CoordinateSystem
+    description: Преобразование координат между системами
+
+  Transformation.has_jacobian:
+    domain: Transformation
+    range: Matrix
+    description: Преобразование координат имеет матрицу Якоби
+
+  ElectromagneticField.belongs_to:
+    domain: ElectromagneticField
+    range: CoordinateSystem
+    description: Поле определено в конкретной системе координат
+
+  ElectromagneticField.is_generated_by:
+    domain: ElectromagneticField
+    range: CurrentDensity
+    description: Поле создаётся заданной плотностью тока
+
+  CurrentDensity.is_source_of:
+    domain: CurrentDensity
+    range: Worldline
+    description: Плотность тока порождается движением заряда по мировой линии
+
+  RetardationCondition.links:
+    domain: RetardationCondition
+    range: Worldline
+    description: Условие запаздывания связывает точку на мировой линии с точкой наблюдения
+
+  RetardationCondition.has_form:
+    domain: RetardationCondition
+    range: string
+    description: Аналитическая форма условия в данной системе координат
+
+  AsymptoticRegion.is_limit_of:
+    domain: AsymptoticRegion
+    range: CoordinateSystem
+    description: Асимптотический регион — предел координатной системы
+
+  AsymptoticRegion.corresponds_to:
+    domain: AsymptoticRegion
+    range: AsymptoticRegion
+    description: Соответствие между асимптотическими регионами в разных системах
+    pairs:
+      - [R1, M1]
+      - [R2, M2]
+
+  ElectromagneticField.has_asymptotics_in:
+    domain: ElectromagneticField
+    range: AsymptoticRegion
+    description: Асимптотическое поведение поля в данном регионе
+
+  EnergyFlax.passes_through:
+    domain: EnergyFlux
+    range: AsymptoticRegion
+    description: Поток энергии через поверхность в асимптотическом регионе
+
+  Hypothesis.asserts_equality_of:
+    domain: Hypothesis
+    range: AsymptoticRegion
+    description: Гипотеза утверждает равенство двух асимптотик
+
+# ============================================================================
+# 3. ПРАВИЛА
+# ============================================================================
+
+rules:
+
+  - id: R1
+    name: metric_signature
+    description: >
+      Сигнатура метрики во всех пространствах-времени проекта — (+,-,-,-).
+      Это определяет знаки в уравнениях Максвелла и определении √(-g).
+    constraint: "signature == '(+,-,-,-)'"
+
+  - id: R2
+    name: units
+    description: >
+      Все вычисления ведутся в единицах c = 1. Это упрощает размерности:
+      время и длина имеют одинаковую размерность, ускорение a имеет размерность [длина]⁻¹.
+    constraint: "c == 1"
+
+  - # R3
+    name: rindler_wedge_coverage
+    description: >
+      Координаты Риндлера (τ, ρ, y, z) покрывают только часть пространства-
+      времени Минковского: клин Риндлера |t| < x, ρ > 0. Преобразование
+      (4) не является глобальным диффеоморфизмом.
+    constraint: "Rindler domain ⊂ Minkowski domain, Rindler domain ≠ Minkowski domain"
+
+  - id: R4
+    name: jacobian_singularity
+    description: >
+      Матрица Якоби (5) преобразования между Минковскими и Риндлерскими
+      координатами вырождается на горизонте Риндлера (ρ = 0). Это означает,
+      что операция взятия асимптотики и операция преобразования координат
+      не коммутируют.
+    constraint: "det(J) → 0 при ρ → 0"
+
+  - id: R5
+    name: radiation_criterion
+    description: >
+      Наличие излучения определяется по ненулевому потоку энергии через
+      поверхность на бесконечности (dI/dΩ ≠ 0). В клине Риндлера поток
+      равен нулю; за его пределами (область M3) поток ненулевой.
+    constraint: "radiation ⇔ ∫ (dI/dΩ) dΩ > 0"
+
+# ============================================================================
+# 4. ТЕЗАУРУС ТЕРМИНОВ
+# ============================================================================
+
+thesaurus:
+
+  "пространство-время Минковского":
+    en: "Minkowski spacetime"
+    symbol: "Минковский"
+    coords: "(t, x, y, z)"
+    metric: "ds² = dt² - dx² - dy² - dz²"
+
+  "пространство-время Риндлера":
+    en: "Rindler spacetime"
+    symbol: "Риндлер"
+    coords: "(τ, ρ, y, z)"
+    metric: "ds² = ρ² dτ² - dρ² - dy² - dz²"
+
+  "клин Риндлера":
+    en: "Rindler wedge"
+    definition: "Область |t| < x в пространстве-времени Минковского, покрываемая координатами Риндлера"
+
+  "горизонт Риндлера":
+    en: "Rindler horizon"
+    definition: "Граница клина Риндлера, соответствующая ρ = 0 или |t| = x"
+
+  "равномерно ускоряющаяся частица":
+    en: "uniformly accelerating charge"
+    definition: "Частица с постоянным собственным ускорением a, движущаяся по гиперболической мировой линии"
+
+  "собственное ускорение":
+    en: "proper acceleration"
+    symbol: "a"
+    dimension: "[длина]⁻¹"
+
+  "собственное время":
+    en: "proper time"
+    symbol: "θ"
+    dimension: "[время]"
+
+  "условие запаздывания":
+    en: "retardation condition"
+    definition: "Условие светоподобного интервала между точкой испускания и точкой наблюдения"
+
+  "матрица Якоби":
+    en: "Jacobian matrix"
+    symbol: "J^{μ}_{ν}"
+    definition: "Матрица частных производных преобразования координат"
+
+  "электромагнитный тензор":
+    en: "electromagnetic field tensor"
+    symbol: "F^{μν}"
+    definition: "F^{μν} = ∂^{μ}A^{ν} - ∂^{ν}A^{μ}"
+
+  "четырёхпотенциал":
+    en: "four-potential"
+    symbol: "A_{μ}"
+
+  "плотность тока":
+    en: "current density"
+    symbol: "j^{ν}"
+
+  "вектор Пойнтинга":
+    en: "Poynting vector"
+    symbol: "S"
+    definition: "Вектор потока электромагнитной энергии"
+
+  "поток энергии":
+    en: "energy flux"
+    symbol: "dI/dΩ"
+    definition: "Энергия, излучаемая в единицу времени на единицу телесного угла"
+
+  "светоподобная бесконечность":
+    en: "lightlike infinity"
+    symbol: "J⁺"
+    definition: "Будущая светоподобная бесконечность на диаграмме Пенроуза"
+
+  "асимптотический режим":
+    en: "asymptotic regime"
+    description: "Предел, в котором исследуется поведение полей и преобразований"
+
+  "калибровочное преобразование":
+    en: "gauge transformation"
+    note: "В контексте проекта преобразование координат между Минковскими и Риндлерскими системами НЕ является калибровочным на бесконечности"

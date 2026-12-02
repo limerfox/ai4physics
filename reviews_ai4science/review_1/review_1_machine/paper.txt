@@ -1,0 +1,510 @@
+000
+
+001
+
+002
+
+An Exact Minimax Dichotomy for Coordinate Observations
+
+003
+
+004
+
+005
+
+006
+
+Anonymous authors
+
+007
+
+008
+
+009
+
+Abstract
+
+spectral parameter by the kernel of the restricted observa-
+
+010
+
+We study a deterministic minimax reconstruction
+
+011
+
+problem for real signals on a finite vertex set.
+
+012
+
+The admissible signals form a linear subspace of
+
+013
+
+Euclidean space, and a learner observes only the
+
+014
+
+coordinates in a fixed set, with exact and noise-
+
+015
+
+less values. The loss is the squared Euclidean
+
+016
+
+norm of the error on the unobserved coordinates,
+
+017
+
+and the risk is the infimum over all determinis-
+
+018
+
+tic rules of the supremum over the full closed
+
+019
+
+ball of positive radius. We show that the risk is
+
+020
+
+zero when the restricted observation map is injec-
+
+021
+
+tive on the subspace, and equals the squared ra-
+
+022
+
+dius otherwise, the second case being equivalent
+
+023
+
+to the existence of a nonzero invisible direction.
+
+024
+
+The statement is a kernel formulation of Theo-
+
+025
+
+rem 2 of the supplied primer, and no mathemat-
+
+026
+
+ical novelty is claimed. A Lean 4 formalization
+
+027
+
+is partial: a pointwise upper bound for the zero
+
+028
+
+rule is verified, while the inverse reconstruction,
+
+029
+
+the lower bound, and both minimax equalities re-
+
+030
+
+main unformalized. [generated]
+
+031
+
+032
+
+Keywords: minimax risk, coordinate observa-
+
+033
+
+tions, graph signals, Lean.
+
+tion map, and we give a self-contained ordinary proof of both branches together with the relevant boundary cases.
+The contribution is expository and organizational. We isolate the two mechanisms that drive the result, namely exact inversion on the image of the observation map and an indistinguishable pair of targets in the invisible kernel, and we record precisely which parts of the argument have been checked in Lean 4. Mathematical novelty is not claimed; the theorem is attributed to the primer, and the formalization is explicitly partial. [generated]
+2. Related Work
+Classical no-free-lunch results compare learning algorithms by averaging over target functions or priors, and their conclusions depend on the adopted averaging and loss assumptions [1]. The present problem is different in kind: the target class is a fixed closed ball in a fixed subspace, the observation set is fixed, and the comparison is a deterministic worst-case supremum followed by an infimum over rules. No averaging over targets appears, so the classical statements do not transfer directly, and we do not claim that algorithms are equivalent on every fixed target.
+
+034
+
+Graph signal processing supplies the vocabulary of spectral
+
+035
+036 1. Introduction
+
+representations and motivates particular choices of the admissible subspace [2]. Here the subspace is arbitrary and
+
+037 038 A learner that sees only part of a signal cannot always re039 construct the rest. The question addressed here is how 040 much worst-case error is unavoidable when the admissi041 ble signals are known to lie in a fixed linear subspace and 042 the observations are exact. This is a deterministic minimax 043 question on a bounded class, and it admits a sharp answer 044 in terms of a single linear-algebraic condition: whether the 045 observation map loses information on the subspace.
+046 The motivation comes from the supplied primer [8], whose 047 Theorem 2 on pages 3-4 states an exact noiseless regres048 sion risk for bandlimited graph signals. The primer derives 049 the value 0 when a projector-based uncertainty parameter 050 is below one, and 2 when it equals one. We restate the 051 same dichotomy in a coordinate-free form that replaces the 052 053 Submitted to the AI4Science-YSDA 2026 course conference.
+Under review. Do not distribute. 054
+
+real, so the theorem does not depend on a graph Laplacian or on an eigenbasis. Spectral graph uncertainty principles study spread and feasible concentration regions [3, 5]; those results concern the geometry of uncertainty rather than a minimax risk, and the kernel criterion used below is not attributed to them.
+Sampling theory on graphs is closer in spirit. Tsitsvero, Barbarossa, and Di Lorenzo characterize exact sampling through projectors and the absence of invisible bandlimited directions [4], and Donoho and Stark treat concentration, missing data, and recovery in the finite-dimensional setting [6]. Our lower bound is an explicit indistinguishable pair rather than a general recovery criterion, and no priority is claimed. Puy, Tremblay, Gribonval, and Vandergheynst analyze random vertex sampling and stable reconstruction [7], whereas we fix the observed set and as-
+
+1
+
+Minimax risk
+
+055 sume exact observations. The reading of these works was
+
+056 limited to abstracts, metadata, and the specific passages
+
+057 noted in the project records; exhaustive coverage is not
+
+058 claimed. [generated]
+
+059
+
+060 3. Problem Formulation
+061
+
+062 Let  be a finite set and let  = R carry the Euclidean 063 norm ·2. Let    be a real linear subspace, let   
+
+064 be the observed coordinates, and let  =  . For   
+
+065 write  for the coordinate mask, so that (  )() =  ()
+
+066 for    and (  )() = 0 otherwise. Then  + = 
+
+067 and   2   2 for every   .
+
+068 For   0 the admissible class is the full closed ball 069
+
+070
+
+ = {   :  2  }.
+
+071
+
+072 A reconstruction rule is any deterministic function 073  :   ; it receives  and returns an estimate, which 074 need not lie in  . No linearity, continuity, boundedness, 075 or measurability of  is assumed. The squared unseen loss
+
+076 is 077
+
+ (
+
+)2
+
+(, ,  ) =  ( ) -  2,
+
+078 and the minimax risk is
+
+079
+
+080
+
+(, , ) = inf sup (, ,  ),
+
+  
+
+081
+
+082 with both operations taken in [0, +]. Nonnegative real
+
+083 losses are embedded into this extended half-line in the nat-
+
+084 ural way.
+
+085 Theorem 1. Let  > 0. If the restriction | is injective, 086 then (, , ) = 0. Otherwise, equivalently if there is a
+
+087 nonzero    with  = 0, then (, , ) = 2. 088
+
+089 The two alternatives are exhaustive because injectivity of a
+
+090 linear map fails exactly when its kernel is nontrivial. The
+
+091 statement is a kernel formulation of Theorem 2 of [8], with
+
+092 the spectral parameter replaced by the kernel condition.
+
+093 [generated]
+
+094
+
+095 4. Theorem and Proof
+096
+
+097 Proof of Theorem 1. Assume first that | is injective.
+
+098 Then the map | :   ( ) is a linear bijection
+
+099 onto its image, so it has an inverse  : ( )   de-
+
+100 fined by () =  where    is the unique element
+
+101 with  = . Define a rule  by () = () for
+
+102   ( ) and () = 0 otherwise. For    we
+
+103 have   ( ), hence ( ) = ( ) =  and
+
+104 therefore (, ,  ) = 0. Since losses are nonnegative,
+
+105 the supremum over  is 0 and the infimum over rules is 0,
+
+106 giving (, , ) = 0.
+
+107 Assume now that | is not injective, and choose 0  108  with 0 = 0 and 0 = 0. Put  = 0/02, so 109
+
+that 2 = 1 and  = 0. From  +  =  we get   = . The targets  and - both lie in  , since  is a subspace and 2 = , and they share the observation () = (-) = 0.
+Fix any rule  and set  =  (0). By the parallelogram identity,
+21 ( - 22 +  + 22) = 22 + 222 = 22 + 2  2.
+Hence max{ - 22,  + 22}  2, so the worstcase loss of  over  is at least 2. As  was arbitrary, (, , )  2.
+For the matching bound take the zero rule 0  0. For   ,
+(, 0,  ) =  (- )22 =   22   22  2,
+using that  does not increase the Euclidean norm and that  lies in the ball. Thus the supremum for 0 is at most 2, and (, , )  2. Combining the two inequalities gives (, , ) = 2.
+The full ball enters only in the upper bound, where  2   is used, and in the lower bound, where  and - must be admissible. A smaller class need not contain this pair.
+Boundary cases follow directly. If  = 0 then  = {0} and the zero rule has risk 0 regardless of injectivity. If  = {0} the restricted observation is injective and the risk is 0. If  is empty, equivalently  =  , the observation is the identity, only the injective branch occurs, and every rule has unseen loss 0. If  is empty,  is nonzero, and  > 0, every direction is invisible and the risk is 2. No division by | | occurs in the stated loss; a per-vertex average would require  nonempty. [generated]
+5. Limitations
+The result holds under several assumptions that restrict its scope. Observations are exact and noiseless, and the admissible class is the full closed ball in a fixed linear subspace. Injectivity of the restricted observation map alone does not guarantee zero risk when observations are perturbed: the inverse used in the proof may amplify small errors, so conditioning matters, and neither numerical stability nor computational complexity is analyzed here. The full-ball assumption is essential to the stated value. A known singleton class can have zero risk without any observations, even when the ambient subspace contains invisible vectors, so the dichotomy is a statement about this particular class and not about arbitrary families.
+
+2
+
+Minimax risk
+
+110 The quantifier ranges over all deterministic rules, includ111 ing discontinuous and unbounded ones. Randomized rules 112 lie outside the stated scope; we do not claim that the di113 chotomy cannot be extended to expected loss for random114 ized rules. The optional spectral bridge through a pro115 jector norm and a parameter  is neither proved nor for116 malized here, and no equivalence with a Heisenberg-type 117 uncertainty relation is asserted. The Lean development 118 is incomplete: only a pointwise upper bound for the zero 119 rule is verified, while the inverse reconstruction, the lower 120 bound, and both minimax equalities remain unformalized. 121 [generated] 122
+123 6. Verification
+124 125 The Lean 4 source in namespace PaperHW defines real Eu126 clidean signals, the subspace ball, coordinate masks, the 127 squared unseen loss, and the extended-nonnegative mini128 max risk. Defining the risk proves no property of it, and 129 the declarations that are actually verified are narrower than 130 the theorem above. They cover coordinate behavior of the 131 masks, the zero mask, the complementary-mask decompo132 sition  +  = , contraction of the Euclidean norm 133 under a mask, and the declaration zero_learner_upper 134 _bound. 135 That last declaration is a pointwise statement: for   0 136 and every  in the ball, the loss of the zero rule is at most 137 2. It is the ingredient used in the upper bound of the sec138 ond branch, but it is not the minimax inequality itself. The 139 exact inverse reconstruction on the image of the observa140 tion map, the normalized invisible pair and its lower bound, 141 the transition from the pointwise estimate to the minimax 142 risk being at most 2, and both minimax equalities are 143 not formalized. No complete five-declaration contract has 144 passed, so the formalization is partial. 145 146 A prior local receipt verifies the stated source with the 147 recorded command and a successful exit code; it is not a 148 new Lean execution performed during the writing of this 149 manuscript. The accepted standard axiom dependencies 150 are propext, Classical.choice, and Quot.sound, so 151 the development is not axiom-free. Exact source hashes, 152 compiler version, Mathlib revision, and the receipt path are 153 listed in the verification appendix supplied with this docu154 ment rather than repeated here. [generated] 155
+156 7. Conclusion
+157 158 For a fixed linear subspace of real signals, exact observa159 tions on a coordinate set, and squared Euclidean loss on 160 the remaining coordinates, the deterministic minimax risk 161 over the full closed ball of radius  > 0 is 0 when the re162 stricted observation map is injective and 2 when it has a 163 nonzero kernel. Both branches are proved by elementary 164
+
+arguments, and the boundary cases  = 0,  = {0}, and  =  are recorded. The Lean 4 formalization covers the definitions and a pointwise upper bound for the zero rule; the inverse reconstruction, the lower bound, and the minimax equalities remain to be formalized. [generated]
+
+3
+
+Minimax risk
+
+165 References
+
+166 [1] Wolpert D. H. The Lack of A Priori Distinctions 167 Between Learning Algorithms // Neural Computa168 tion. 1996. Vol. 8, no. 7. P. 1341-1390. DOI: 169 10.1162/neco.1996.8.7.1341. 170
+
+171 [2] Shuman D. I., Narang S. K., Frossard P., Ortega A.,
+
+172
+
+Vandergheynst P. The emerging field of signal process-
+
+173
+
+ing on graphs: Extending high-dimensional data anal-
+
+174
+
+ysis to networks and other irregular domains // IEEE
+
+175
+
+Signal Processing Magazine. 2013. Vol. 30, no. 3.
+
+176
+
+P. 83-98. DOI: 10.1109/MSP.2012.2235192.
+
+177
+
+178 [3] Agaskar A., Lu Y. M. A Spectral Graph Uncer-
+
+179
+
+tainty Principle // IEEE Transactions on Information
+
+180
+
+Theory. 2013. Vol. 59, no. 7. P. 4338-4356. DOI:
+
+181
+
+10.1109/TIT.2013.2252233.
+
+182 [4] Tsitsvero M., Barbarossa S., Di Lorenzo P. Sig183 nals on Graphs: Uncertainty Principle and Sam184 pling // IEEE Transactions on Signal Process185 ing. 2016. Vol. 64, no. 18. P. 4845-4860. DOI: 186 10.1109/TSP.2016.2573748. 187
+
+188 [5] Erb W. Shapes of Uncertainty in Spectral Graph
+
+189
+
+Theory // IEEE Transactions on Information The-
+
+190
+
+ory. 2021. Vol. 67, no. 2. P. 1291-1307. DOI:
+
+191
+
+10.1109/TIT.2020.3039310.
+
+192
+
+193 [6] Donoho D. L., Stark P. B. Uncertainty Principles
+
+194
+
+and Signal Recovery // SIAM Journal on Applied
+
+195
+
+Mathematics. 1989. Vol. 49, no. 3. P. 906-931. DOI:
+
+196
+
+10.1137/0149053.
+
+197 [7] Puy G., Tremblay N., Gribonval R., Vandergheynst 198 P. Random sampling of bandlimited signals on 199 graphs // Applied and Computational Harmonic Anal200 ysis. 2018. Vol. 44, no. 2. P. 446-475. DOI: 201 10.1016/j.acha.2016.05.005. 202
+
+203 [8] Can NFL be exactly represented as a Heisenberg prin-
+
+204
+
+ciple in the context of graphs? Supplied primer, The-
+
+205
+
+orem 2, pp. 3-4. Author and publication metadata un-
+
+206
+
+available.
+
+207
+
+208
+
+209
+
+210
+
+211
+
+212
+
+213
+
+214
+
+215
+
+216
+
+217
+
+218
+
+219
+
+4
+
+Minimax risk
+
+220 Use of AI assistants
+
+221 222 The English manuscript was generated with the course model. Earlier AI-assisted preparation, draft rehearsal, verification 223 infrastructure, and editorial review informed the input materials. Detailed historical provenance is retained in the project 224 records. Human approval of this version is not claimed.
+
+225 Fragment
+
+Tag
+
+Tool, model
+
+How it was checked
+
+226 English manuscript and [generated]
+
+227 mathematical exposition
+
+228
+
+229
+
+230 Earlier preparation and 231 Lean work 232
+
+AI-assisted
+
+deepseek-v4.1-flash/l atest, Goose, Yandex AI Studio
+Preparatory AI-assisted workflow
+
+Inputs: the supplied theorem specification and existing proof receipts. Compilation and structural checks are recorded; scientific review remains pending.
+Existing source and verification receipts were reused. The formal coverage remains limited to mask
+
+233
+
+234
+
+235 Assembly, reference
+
+Automated
+
+236 metadata and formatting
+
+237
+
+238
+
+Local scripts and the supplied course template
+
+properties and the pointwise zero-rule upper bound.
+Integrity checks, citation checks, PDF text extraction and page-count checks; these checks do not establish a new mathematical or Lean proof.
+
+239 Verification record
+240
+
+241 The existing pointwise-bound receipt is experiment/results/paper-bound-20261122T131852Z-Zpey3A. Com242 mand: bash scripts/check-paper-bound-local.sh. Recorded outcome: LOCAL_BOUND_CHECK_PASS (exit code 243 0). Lean version: 4.36.0. Mathlib revision:
+
+244
+
+245
+
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+
+246
+
+247 Verified source formal/PaperHW.lean, SHA-256: 248
+
+249
+
+250
+
+c23b33f0d65845cec97abb767c6d1030d3d2a5f4568a520962b9aa55730b8d6d
+
+251 252 The axiom audit for PaperHW.zero_learner_upper_bound lists propext, Classical.choice, and Quot.sound. 253 The exact reconstructor, invisible-pair lower bound, both minimax equalities, and the pointwise-to-minimax transition 254 remain unformalized. The earlier Lean receipt is reused; this authoring run does not rerun Lean.
+
+255
+
+256
+
+257
+
+258
+
+259
+
+260
+
+261
+
+262
+
+263
+
+264
+
+265
+
+266
+
+267
+
+268
+
+269
+
+270
+
+271
+
+272
+
+273
+
+274
+
+5
+
+

@@ -20,6 +20,13 @@ extensions:
     timeout: 60
     description: "OpenAlex и Wikidata: поиск научных работ, цитирования, запросы SPARQL."
 
+  - type: stdio
+    name: wolfram
+    cmd: bin/tool-mcp-wolfram
+    args: []
+    timeout: 60
+    description: "Вычисляет выражение Wolfram Language, возвращает LaTeX-представление результата и по запросу дописывает equation-окружение в .tex-файл статьи"
+
 instructions: |
   # Идентичность
 

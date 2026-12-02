@@ -44,7 +44,7 @@ for _k, _v in list(os.environ.items()):
         os.environ.setdefault("AI4SCIENCE_" + _k[len("AI4MATH_"):], _v)
 
 UPSTREAM = os.environ.get("AI4SCIENCE_UPSTREAM", "https://llm.api.cloud.yandex.net")
-DAILY_LIMIT = int(os.environ.get("AI4SCIENCE_DAILY_TOKEN_LIMIT", "3000000"))
+DAILY_LIMIT = int(os.environ.get("AI4SCIENCE_DAILY_TOKEN_LIMIT", "20000000"))
 BUDGET_FILE = Path.home() / ".ai4science_budget.json"
 FOLDER = os.environ.get("YANDEX_CLOUD_FOLDER", "")
 
