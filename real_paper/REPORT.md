@@ -11,17 +11,19 @@
 
 `[порождено]`: весь инструмент порожден моделью. Проверен исследователем, дописаны небольшие тесты, ответ которых известен исследователю заранее.
 
-Проверка без агента и без Wolfram:  python tool/tool_mcp_wolfram.py --selftest
+Проверка без агента и без Wolfram:  `python tool/tool_mcp_wolfram.py --selftest`
+
 Вывод:
 wolfram_to_tex: проверки пройдены; пример equation:
 \begin{equation}
   \frac{x^3}{3} \label{eq:volume}
 \end{equation}
 
-Вызов из командной строки (нужен wolframscript):
-    python tool/tool_mcp_wolfram.py --eval "Integrate[x^2 Exp[-a x], {x, 0, Infinity}]
+Вызов из командной строки (нужен wolframscript):    `python tool/tool_mcp_wolfram.py "Integrate[x^2 Exp[-a x], {x, 0, Infinity}]"`
 
 ## 2. Вызов по описанию
+
+Вызов 2: `▸ Я хочу, чтобы ты провел независимую проверку, посчитав матрицу Якоби на Wolfram`
 
 В папке evidence.
 
@@ -41,6 +43,9 @@ wolfram_to_tex: проверки пройдены; пример equation:
 
 Где запускался сценарий: сервер курса или своя машина. Команда запуска. Вывод после повторного
 подключения:
+
+Сервер курса.
+tmux new -d -s hw31 'bash scenario/run_scenario.sh'
 
 ```
 $ tmux ls
@@ -70,9 +75,29 @@ hw31: 1 windows (created Wed Dec  2 23:46:19 2026)
 
 Команда, которая повторяет запуск по метке `hw3`, окружение (версии), вывод `python check_hw3.py`.
 
+tmux new -d -s hw3 'bash scenario/run_scenario.sh'
+
+Python 3.11.9
+wolframscript
+mcp
+
+Вывод `python check_hw3.py`:
+  да   bus/INDEX.md: есть записи генератора и критика
+  да   каждая рецензия критика начинается строкой «ВЕРДИКТ:»
+  да   scenario/journal.log: не меньше пяти записей с отметкой времени
+  да   scenario/journal.log: есть строка с итогом сценария
+  да   метка git hw3 существует
+  да   есть REPORT.md
+  да   в отчёте есть вывод tmux ls
+  да   в отчёте есть строка вызова инструмента из сеанса
+  да   в отчёте есть пометки авторства
+  НЕТ  есть файл инструмента *_mcp.py
+
+пройдено 9 из 10
+
 ## 6. Что не получилось
 
-Надо удалить все упоминания `text_tools_mcp` и переименовать свой инструмент, чтобы заканчивался на `mcp`
+Надо удалить все упоминания `text_tools_mcp` и переименовать свой инструмент, чтобы заканчивался на `mcp`.
 
 ## 7. Использование ИИ-ассистентов
 
